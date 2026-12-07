@@ -5,7 +5,6 @@ import { AddToCart } from "@/components/cart/add-to-cart";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
 
-
 export function ProductCard({ product }: { product: Product }) {
   const price = product.price_range.minimum_price.final_price;
   const href = `/product/${product.url_key}`;
@@ -13,7 +12,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     // Odkaz je jen na fotce a názvu: tlačítko uvnitř <a> by nebylo validní HTML
     <article className="@container group flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition hover:border-[color-mix(in_srgb,var(--brand)_35%,var(--border))] hover:shadow-[0_8px_24px_-12px_rgba(20,30,80,.25)]">
-      <Link href={href} className="relative block aspect-5/4 bg-sand">
+      <Link href={href} className="relative block aspect-5/4">
         {product.small_image.url && (
           <Image
             src={product.small_image.url}

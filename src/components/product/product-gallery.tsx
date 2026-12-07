@@ -12,7 +12,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
 
   return (
     <div>
-      <div className="relative aspect-5/4 overflow-hidden rounded-[20px] bg-sand">
+      <div className="relative aspect-5/4 overflow-hidden rounded-[20px]">
         {current && (
           <Image
             src={current.url}

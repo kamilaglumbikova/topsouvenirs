@@ -52,7 +52,7 @@ export async function Header() {
 function DemoBar() {
   return (
     <p className="bg-brand px-4 py-1.5 text-center text-xs font-medium text-brand-foreground sm:text-sm">
-      Demo obchod: objednávky jsou jen testovací a nebudou vyřízeny.
+      Demo obchod: objednávky nebudou vyřízeny.
     </p>
   );
 }

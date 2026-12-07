@@ -26,7 +26,7 @@ export function PopularCategories({
           <li key={category.uid}>
             <Link
               href={`/category/${category.url_key}`}
-              className="flex h-full flex-col gap-2 rounded-[16px] bg-[#f6efe4] px-2 pt-3 pb-[11px] text-center transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none"
+              className="flex h-full flex-col gap-2 rounded-[16px] border hover:border-brand/35 px-2 pt-3 pb-[11px] text-center transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none"
             >
               <span className="relative block aspect-5/4">
                 {category.image && (
