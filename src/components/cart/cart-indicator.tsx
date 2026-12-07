@@ -12,11 +12,9 @@ const formatPrice = (value: number, currency: string) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-// "1 položka", "3 položky", "5 položek"
 const itemsLabel = (n: number) =>
   n === 1 ? "položka" : n >= 2 && n <= 4 ? "položky" : "položek";
 
-// Červené tlačítko košíku v headeru: počet položek a mezisoučet
 export function CartIndicator({ className }: { className?: string }) {
   const { data: cart } = useCart();
   const count = cart?.items.length ?? 0;
