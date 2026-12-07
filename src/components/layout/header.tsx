@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { User } from "lucide-react";
-import { menuLayout, siteInfo } from "@/config/site";
+import { isDemoStore, menuLayout, siteInfo } from "@/config/site";
 import { MegaMenu } from "@/components/layout/menu/mega-menu";
 import { MobileMenu } from "@/components/layout/header/mobile-menu";
 import { HeaderSearch } from "@/components/layout/header/search";
@@ -13,6 +13,7 @@ export async function Header() {
 
   return (
     <>
+      {isDemoStore && <DemoBar />}
       <TopBar />
       <header className="sticky top-0 z-30 border-b bg-background/92 backdrop-blur-md">
         {/* Mobil: logo a košík nahoře, hledání pod nimi. Od md tři sloupce se stejně
@@ -45,6 +46,14 @@ export async function Header() {
         </div>
       </header>
     </>
+  );
+}
+
+function DemoBar() {
+  return (
+    <p className="bg-brand px-4 py-1.5 text-center text-xs font-medium text-brand-foreground sm:text-sm">
+      Demo obchod: objednávky jsou jen testovací a nebudou vyřízeny.
+    </p>
   );
 }
 

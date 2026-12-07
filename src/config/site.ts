@@ -3,6 +3,9 @@ export type MenuLayout = "left" | "top";
 export const menuLayout: MenuLayout =
   process.env.MENU_LAYOUT === "top" ? "top" : "left";
 
+// Lišta "demo obchod" úplně nahoře. Vypne se až v ostrém provozu: DEMO_STORE=false
+export const isDemoStore = process.env.DEMO_STORE !== "false";
+
 export type Perk = {
   icon: "truck" | "tag" | "book" | "phone";
   title: string;
