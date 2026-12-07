@@ -6,9 +6,17 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-price: var(--price);
+  --color-soft: var(--soft);
+  --color-subtle: var(--subtle);
+  --color-sand: var(--sand);
+  --color-success: var(--success);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-jakarta);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -80,6 +88,17 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* Barvy z loga TopSouvenirs: modrá (menu, odkazy), červená (ceny, košík) */
+  --brand: #1f3fae;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e9eefc;
+  --price: #e11d2e;
+  --soft: #f4f6fb;
+  /* Tlumený text (horní lišta, popisky) */
+  --subtle: #5b6280;
+  /* Pozadí fotek produktů a stav skladem */
+  --sand: #f6efe4;
+  --success: #0f8a4a;
 }
 
 .dark {
@@ -114,6 +133,14 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --brand: #7f9bff;
+  --brand-foreground: #0d1226;
+  --brand-soft: #1b2550;
+  --price: #ff5a66;
+  --soft: #151b36;
+  --subtle: #9aa2c2;
+  --sand: #1d2340;
+  --success: #46c983;
 }
 
 @layer base {
@@ -125,5 +152,10 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading tracking-[-0.02em];
   }
 }

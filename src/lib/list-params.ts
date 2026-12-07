@@ -2,10 +2,8 @@ import type { ListParams } from "@/lib/magento/types";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-// Parametry, které nejsou filtry
 const RESERVED = new Set(["sort", "dir", "page"]);
 
-// ?price=10_20&color=5,7&sort=price&dir=desc&page=2  →  ListParams
 export function parseListParams(sp: SearchParams): ListParams {
   const first = (v: string | string[] | undefined) =>
     Array.isArray(v) ? v[0] : v;
@@ -29,8 +27,6 @@ export function parseListParams(sp: SearchParams): ListParams {
   };
 }
 
-// Postaví URL ze současných parametrů a změn. undefined = parametr smazat.
-// Při změně filtru nebo řazení se vždy vrací na 1. stránku.
 export function listHref(
   pathname: string,
   current: ListParams,
@@ -65,7 +61,6 @@ export function listHref(
   return qs ? `${pathname}?${qs}` : pathname;
 }
 
-// Zapne/vypne hodnotu filtru. Cena je jen jedna hodnota, ostatní atributy multi-select.
 export function toggleFilter(current: ListParams, code: string, value: string) {
   const values = current.filters[code] ?? [];
   const active = values.includes(value);

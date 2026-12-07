@@ -24,6 +24,45 @@ export const MenuCategoriesQuery = graphql(`
   }
 `);
 
+// Počty produktů hlavních kategorií: podle nich vybíráme oblíbené kategorie
+export const CategoryCountsQuery = graphql(`
+  query CategoryCounts {
+    categories {
+      items {
+        children {
+          url_key
+          include_in_menu
+          product_count
+        }
+      }
+    }
+  }
+`);
+
+// Vybrané kategorie s obrázkem; když kategorie obrázek nemá, použije se
+// fotka jejího prvního produktu
+export const PopularCategoriesQuery = graphql(`
+  query PopularCategories($urlKeys: [String]) {
+    categories(filters: { url_key: { in: $urlKeys } }) {
+      items {
+        uid
+        name
+        url_key
+        image
+        product_count
+        products(pageSize: 1, sort: { position: ASC }) {
+          items {
+            small_image {
+              url
+              label
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
 export const CategoryByUrlKeyQuery = graphql(`
   query CategoryByUrlKey($urlKey: String!) {
     categories(filters: { url_key: { eq: $urlKey } }) {
@@ -47,12 +86,11 @@ export const CategoryByUrlKeyQuery = graphql(`
   }
 `);
 
-// Výpis produktů s filtry, řazením a stránkováním (stránka kategorie, později i vyhledávání)
 export const ProductListQuery = graphql(`
   query ProductList(
     $filter: ProductAttributeFilterInput!
     $sort: ProductAttributeSortInput
-    $pageSize: Int = 12
+    $pageSize: Int = 40
     $currentPage: Int = 1
   ) {
     products(
@@ -90,6 +128,36 @@ export const ProductListQuery = graphql(`
         name
         url_key
         stock_status
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+        price_range {
+          minimum_price {
+            final_price {
+              value
+              currency
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+// Stránka z celého katalogu bez filtrů (pro náhodný výběr produktů)
+export const CatalogPageQuery = graphql(`
+  query CatalogPage($pageSize: Int!, $currentPage: Int!) {
+    products(filter: {}, pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      items {
+        uid
+        sku
+        name
+        url_key
+        stock_status
+        min_sale_qty
         small_image {
           url
           label
@@ -141,6 +209,8 @@ export const ProductsByCategoryQuery = graphql(`
   }
 `);
 
+// Detail produktu: galerie, kategorie (pro drobečky a "Ze stejné série"),
+// SEO a související produkty nastavené v adminu
 export const ProductByUrlKeyQuery = graphql(`
   query ProductByUrlKey($urlKey: String!) {
     products(filter: { url_key: { eq: $urlKey } }) {
@@ -149,9 +219,20 @@ export const ProductByUrlKeyQuery = graphql(`
         sku
         name
         url_key
+        stock_status
+        min_sale_qty
+        meta_title
+        meta_description
+        meta_keyword
         small_image {
           url
           label
+        }
+        media_gallery {
+          url
+          label
+          position
+          disabled
         }
         price_range {
           minimum_price {
@@ -161,8 +242,37 @@ export const ProductByUrlKeyQuery = graphql(`
             }
           }
         }
+        short_description {
+          html
+        }
         description {
           html
+        }
+        categories {
+          uid
+          name
+          url_key
+          level
+        }
+        related_products {
+          uid
+          sku
+          name
+          url_key
+          stock_status
+          min_sale_qty
+          small_image {
+            url
+            label
+          }
+          price_range {
+            minimum_price {
+              final_price {
+                value
+                currency
+              }
+            }
+          }
         }
       }
     }

@@ -1,64 +1,81 @@
 import Link from "next/link";
-import { menuLayout } from "@/config/site";
+import { User } from "lucide-react";
+import { menuLayout, siteInfo } from "@/config/site";
 import { MegaMenu } from "@/components/layout/menu/mega-menu";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import { getMenu, getStoreLogo } from "@/lib/magento";
-import { Search, ShoppingCart, User } from "lucide-react";
+import { MobileMenu } from "@/components/layout/header/mobile-menu";
+import { HeaderSearch } from "@/components/layout/header/search";
+import { CartIndicator } from "@/components/cart/cart-indicator";
+import { SiteLogo } from "@/components/layout/site-logo";
+import { getMenu } from "@/lib/magento";
 
 export async function Header() {
-  const [menu, logo] = await Promise.all([getMenu(), getStoreLogo()]);
+  const menu = await getMenu();
 
   return (
-    <header className="relative border-b">
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4">
-        <Link href="/" className="shrink-0">
-          {logo ? (
-            <Image
-              src={logo.src}
-              alt={logo.alt}
-              width={logo.width}
-              height={logo.height}
-              priority
-              className="h-12 w-auto"
-            />
-          ) : (
-            <span className="text-xl font-bold">Shop</span>
-          )}
-        </Link>
+    <>
+      <TopBar />
+      <header className="sticky top-0 z-30 border-b bg-background/92 backdrop-blur-md">
+        {/* Mobil: logo a košík nahoře, hledání pod nimi. Od md tři sloupce se stejně
+            širokými kraji, takže hledání je přesně uprostřed. */}
+        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3.5 md:grid-cols-[1fr_minmax(0,35rem)_1fr] md:gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            {menuLayout === "left" ? (
+              <MobileMenu items={menu} className="lg:hidden" />
+            ) : (
+              <MegaMenu items={menu} />
+            )}
 
-        {/* "top": mega menu vždy; "left": jen na mobilu, na desktopu je menu v levém sloupci */}
-        <MegaMenu
-          items={menu}
-          className={cn(menuLayout === "left" && "lg:hidden")}
-        />
+            <Link href="/" className="shrink-0" aria-label={siteInfo.name}>
+              <SiteLogo priority />
+            </Link>
+          </div>
 
-        <div className="ml-auto flex items-center gap-1">
-          <Link
-            href="/search"
-            aria-label="Hledat"
-            className="rounded-full p-2 hover:bg-muted"
-          >
-            <Search className="size-5" />
-          </Link>
-          <Link
-            href="/account"
-            aria-label="Můj účet"
-            className="rounded-full p-2 hover:bg-muted"
-          >
-            <User className="size-5" />
-          </Link>
-          <Link
-            href="/cart"
-            aria-label="Košík"
-            className="relative rounded-full p-2 hover:bg-muted"
-          >
-            <ShoppingCart className="size-5" />
-            {/* počet kusů doplníme, až uděláme košík: */}
-            {/* <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">2</span> */}
-          </Link>
+          <HeaderSearch className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1" />
+
+          <div className="flex items-center justify-end gap-2">
+            <Link
+              href="/account"
+              className="hidden h-11.5 items-center gap-2 rounded-xl border bg-card px-3.5 whitespace-nowrap hover:bg-soft md:flex"
+            >
+              <User className="size-5" aria-hidden />
+              Účet
+            </Link>
+            <CartIndicator />
+          </div>
         </div>
+      </header>
+    </>
+  );
+}
+
+// Úzká lišta nad headerem s kontakty, na mobilu skrytá
+function TopBar() {
+  return (
+    <div className="hidden border-b text-sm text-subtle md:block">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4.5 gap-y-1 px-4 py-1.5">
+        <span>
+          <b className="font-semibold text-foreground">Velkoobchod</b>{" "}
+          {siteInfo.tagline}
+        </span>
+        <span className="flex-1" />
+        <nav aria-label="Informace" className="flex gap-4.5">
+          {siteInfo.topLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="hover:text-brand"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <a
+          href={`tel:${siteInfo.phone.replace(/\s/g, "")}`}
+          className="hover:text-brand"
+        >
+          {siteInfo.phone}
+        </a>
       </div>
-    </header>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import type { Product } from "@/lib/magento/types";
 import { ProductCard } from "../product/product-card";
 import {
@@ -12,22 +13,41 @@ import {
 type CarouselProductsProps = {
   title: string;
   products: Product[];
+  // Odkaz vpravo vedle nadpisu, např. "Celá kategorie"
+  link?: { label: string; href: string };
+  className?: string;
 };
 
-const CarouselProducts = ({ title, products }: CarouselProductsProps) => {
+const CarouselProducts = ({
+  title,
+  products,
+  link,
+  className,
+}: CarouselProductsProps) => {
+  if (!products.length) return null;
+
   return (
-    <section className="mx-auto max-w-7xl px-4">
-      <h2 className="mb-6 text-2xl font-semibold">{title}</h2>
-      {/* py-6 uvnitř viewportu dá stínu karet místo, -my-6 to vyrovná zvenku */}
+    <section className={className}>
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 className="text-2xl font-bold">{title}</h2>
+        {link && (
+          <Link
+            href={link.href}
+            className="shrink-0 font-semibold text-brand hover:underline"
+          >
+            {link.label}
+          </Link>
+        )}
+      </div>
       <Carousel
         opts={{ align: "start", loop: true }}
         className="relative -my-6"
       >
-        <CarouselContent className="-ml-6 py-6">
+        <CarouselContent className="-ml-4 py-6">
           {products.map((p) => (
             <CarouselItem
               key={p.uid}
-              className="basis-1/2 pl-6 md:basis-1/3 lg:basis-1/4"
+              className="flex basis-1/2 pl-4 md:basis-1/3 lg:basis-1/4"
             >
               <ProductCard product={p} />
             </CarouselItem>

@@ -1,89 +1,73 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Scale, ShoppingCart, Star } from "lucide-react";
 import type { Product } from "@/lib/magento/types";
+import { AddToCart } from "@/components/cart/add-to-cart";
+import { cn } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 
-const formatPrice = (value: number, currency: string) =>
-  new Intl.NumberFormat("cs-CZ", { style: "currency", currency }).format(value);
-
-// Barvy podle Hyvä tématu topsouvenirs (--color-primary / --color-primary-lighter)
-const primary = "bg-[oklch(46%_0.2_265)]";
-const primaryHover = "hover:bg-[oklch(52%_0.2_265)]";
-const iconButton =
-  "inline-flex items-center justify-center rounded-full p-2 text-slate-950 transition-colors bg-[oklch(46%_0.2_265/0.1)] hover:bg-[oklch(46%_0.2_265/0.2)] active:bg-[oklch(46%_0.2_265/0.3)]";
 
 export function ProductCard({ product }: { product: Product }) {
   const price = product.price_range.minimum_price.final_price;
   const href = `/product/${product.url_key}`;
 
   return (
-    <div className="relative flex h-full w-full flex-col rounded-lg border border-gray-300 bg-white p-6 text-slate-950 transition-[border-color,box-shadow] hover:border-transparent hover:shadow-lg focus-within:border-transparent focus-within:shadow-lg">
-      <Link
-        href={href}
-        tabIndex={-1}
-        title={product.name}
-        className="relative mx-auto mb-3 block aspect-square w-full"
-      >
-        <Image
-          src={product.small_image.url}
-          alt={product.small_image.label}
-          fill
-          sizes="(min-width: 1024px) 25vw, 50vw"
-          className="object-contain"
-        />
+    // Odkaz je jen na fotce a názvu: tlačítko uvnitř <a> by nebylo validní HTML
+    <article className="@container group flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition hover:border-[color-mix(in_srgb,var(--brand)_35%,var(--border))] hover:shadow-[0_8px_24px_-12px_rgba(20,30,80,.25)]">
+      <Link href={href} className="relative block aspect-5/4 bg-sand">
+        {product.small_image.url && (
+          <Image
+            src={product.small_image.url}
+            alt={product.small_image.label}
+            fill
+            sizes="(min-width: 1024px) 25vw, 50vw"
+            className="object-contain p-3 mix-blend-multiply transition group-hover:scale-105 motion-reduce:transition-none dark:mix-blend-normal"
+          />
+        )}
       </Link>
 
-      <div className="flex grow flex-col">
-        <div className="mt-2 mb-1 text-center text-lg font-semibold">
-          <Link href={href} className="hover:underline">
+      <div className="flex flex-1 flex-col gap-1.5 px-3.5 pt-3 pb-3.5 max-[480px]:p-2.5">
+        <p className="truncate text-xs text-subtle">{product.sku}</p>
+        <h3 className="text-base leading-snug font-bold">
+          <Link href={href} className="line-clamp-2 hover:text-brand">
             {product.name}
           </Link>
-        </div>
+        </h3>
+        {product.inStock !== undefined && (
+          <StockStatus inStock={product.inStock} />
+        )}
 
-        {/* <div
-          role="img"
-          aria-label={`${product.name} hodnocení: 0 z 5 hvězdiček`}
-          className="mx-auto flex py-1 text-yellow-400"
-        >
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} size={20} strokeWidth={1.5} aria-hidden="true" />
-          ))}
-        </div> */}
-
-        <div className="pt-1 text-center">
-          <span className="text-base font-bold">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1.5">
+          <span className="font-heading text-xl font-extrabold whitespace-nowrap text-price">
             {formatPrice(price.value, price.currency)}
           </span>
+          {product.minQty > 1 && (
+            <span className="text-[13px] whitespace-nowrap text-subtle">
+              balení {product.minQty} ks
+            </span>
+          )}
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-4 pt-3">
-          <button
-            type="button"
-            aria-label={`Přidat do košíku ${product.name}`}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-transparent px-4 py-2 text-sm font-medium text-white transition-colors select-none ${primary} ${primaryHover}`}
-          >
-            <ShoppingCart size={24} strokeWidth={1.5} aria-hidden="true" />
-            <span className="inline md:hidden lg:inline">Přidat do košíku</span>
-          </button>
-
-          {/* <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              aria-label={`Přidat k oblíbeným ${product.name}`}
-              className={iconButton}
-            >
-              <Heart size={20} strokeWidth={1.5} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label={`Přidat k porovnání ${product.name}`}
-              className={iconButton}
-            >
-              <Scale size={20} strokeWidth={1.5} aria-hidden="true" />
-            </button>
-          </div> */}
-        </div>
+        <AddToCart
+          sku={product.sku}
+          name={product.name}
+          minQty={product.minQty}
+          disabled={product.inStock === false}
+        />
       </div>
-    </div>
+    </article>
+  );
+}
+
+export function StockStatus({ inStock }: { inStock: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-1.5 text-[13px]",
+        inStock ? "text-success" : "text-subtle",
+      )}
+    >
+      <span aria-hidden className="size-1.75 rounded-full bg-current" />
+      {inStock ? "Skladem" : "Vyprodáno"}
+    </span>
   );
 }

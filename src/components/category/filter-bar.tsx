@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SlidersHorizontal, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { Filter, ListParams, SortOption } from "@/lib/magento/types";
 import { listHref, toggleFilter } from "@/lib/list-params";
 import { FilterDropdown } from "@/components/category/filter-dropdown";
@@ -13,12 +13,11 @@ export function formatPriceRange(value: string) {
   return `do ${to}`;
 }
 
-// Vodorovná lišta nad produkty: "Filtrovat: [Cena ▾] [Barva ▾] ...    Řadit [▾]  36 produktů"
-// a pod ní aktivní filtry jako štítky s křížkem.
 export function FilterBar({
   filters,
   params,
   pathname,
+  shown,
   total,
   sortOptions,
   defaultSort,
@@ -26,6 +25,7 @@ export function FilterBar({
   filters: Filter[];
   params: ListParams;
   pathname: string;
+  shown: number;
   total: number;
   sortOptions: SortOption[];
   defaultSort: string;
@@ -33,7 +33,6 @@ export function FilterBar({
   const labelOf = (code: string, value: string, fallback: string) =>
     code === "price" ? formatPriceRange(value) : fallback;
 
-  // Odkazy počítáme tady na serveru, do klientského dropdownu jdou hotové
   const dropdowns = filters.map((filter) => ({
     code: filter.code,
     label: filter.label,
@@ -48,7 +47,6 @@ export function FilterBar({
     })),
   }));
 
-  // Aktivní filtry jako štítky
   const chips = Object.entries(params.filters).flatMap(([code, values]) =>
     values.map((value) => {
       const option = filters
@@ -65,29 +63,25 @@ export function FilterBar({
   );
 
   return (
-    <div className="mb-6 space-y-3 border-b pb-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {dropdowns.length > 0 && (
-          <span className="mr-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-            <SlidersHorizontal className="size-4" aria-hidden /> Filtrovat:
-          </span>
-        )}
+    <div className="mb-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-[14px] border bg-soft p-2.5">
         {dropdowns.map((d) => (
           <FilterDropdown key={d.code} {...d} />
         ))}
 
-        <div className="ml-auto flex items-center gap-4">
-          {sortOptions.length > 0 && (
-            <SortSelect
-              options={sortOptions}
-              params={params}
-              defaultSort={defaultSort}
-            />
-          )}
-          <span className="whitespace-nowrap text-sm text-muted-foreground">
-            {total} produktů
-          </span>
-        </div>
+        <span className="flex-1" />
+        <span className="text-sm whitespace-nowrap text-subtle">
+          {shown < total
+            ? `Zobrazeno ${shown} z ${total} ${total === 1 ? "produktu" : "produktů"}`
+            : `${total} ${productsLabel(total)}`}
+        </span>
+        {sortOptions.length > 0 && (
+          <SortSelect
+            options={sortOptions}
+            params={params}
+            defaultSort={defaultSort}
+          />
+        )}
       </div>
 
       {chips.length > 0 && (
@@ -97,16 +91,16 @@ export function FilterBar({
               key={chip.key}
               href={chip.href}
               scroll={false}
-              className="flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm hover:bg-muted/70"
+              className="flex items-center gap-1.5 rounded-full border bg-card py-1.5 pr-2.5 pl-3.5 text-sm transition-colors hover:border-brand/35 hover:bg-soft"
             >
               {chip.label}
-              <X className="size-3.5" aria-label="Odebrat filtr" />
+              <X className="size-3.5 text-subtle" aria-label="Odebrat filtr" />
             </Link>
           ))}
           <Link
             href={listHref(pathname, params, { filters: {} })}
             scroll={false}
-            className="text-sm text-primary underline"
+            className="px-1 text-sm font-semibold text-brand hover:underline"
           >
             Zrušit vše
           </Link>
@@ -115,3 +109,7 @@ export function FilterBar({
     </div>
   );
 }
+
+// "1 produkt", "3 produkty", "12 produktů"
+const productsLabel = (n: number) =>
+  n === 1 ? "produkt" : n >= 2 && n <= 4 ? "produkty" : "produktů";

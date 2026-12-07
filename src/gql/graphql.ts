@@ -4,6 +4,63 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** Defines the billing address. */
+export type BillingAddressInput = {
+  /** Defines a billing address. */
+  address?: CartAddressInput | null | undefined;
+  /** An ID from the customer's address book that uniquely identifies the address to be used for billing. */
+  customer_address_id?: number | null | undefined;
+  /** Indicates whether to set the billing address to be the same as the existing shipping address on the cart. */
+  same_as_shipping?: boolean | null | undefined;
+  /** Indicates whether to set the shipping address to be the same as this billing address. */
+  use_for_shipping?: boolean | null | undefined;
+};
+
+/** Defines the billing or shipping address to be applied to the cart. */
+export type CartAddressInput = {
+  /** The city specified for the billing or shipping address. */
+  city: string;
+  /** The company specified for the billing or shipping address. */
+  company?: string | null | undefined;
+  /** The country code and label for the billing or shipping address. */
+  country_code: string;
+  /** The customer's fax number. */
+  fax?: string | null | undefined;
+  /** The first name of the customer or guest. */
+  firstname: string;
+  /** The last name of the customer or guest. */
+  lastname: string;
+  /** The middle name of the person associated with the billing/shipping address. */
+  middlename?: string | null | undefined;
+  /** The ZIP or postal code of the billing or shipping address. */
+  postcode?: string | null | undefined;
+  /** An honorific, such as Dr., Mr., or Mrs. */
+  prefix?: string | null | undefined;
+  /** A string that defines the state or province of the billing or shipping address. */
+  region?: string | null | undefined;
+  /** An integer that defines the state or province of the billing or shipping address. */
+  region_id?: number | null | undefined;
+  /** Determines whether to save the address in the customer's address book. The default value is true. */
+  save_in_address_book?: boolean | null | undefined;
+  /** An array containing the street for the billing or shipping address. */
+  street: Array<string | null | undefined>;
+  /** A value such as Sr., Jr., or III. */
+  suffix?: string | null | undefined;
+  /** The telephone number for the billing or shipping address. */
+  telephone?: string | null | undefined;
+  /** The VAT company number for billing or shipping address. */
+  vat_id?: string | null | undefined;
+};
+
+export type CartUserInputErrorType =
+  | 'COULD_NOT_FIND_CART_ITEM'
+  | 'INSUFFICIENT_STOCK'
+  | 'INVALID_PARAMETER_VALUE'
+  | 'NOT_SALABLE'
+  | 'PRODUCT_NOT_FOUND'
+  | 'REQUIRED_PARAMETER_MISSING'
+  | 'UNDEFINED';
+
 /** The list of available currency codes. */
 export type CurrencyEnum =
   | 'AED'
@@ -205,6 +262,13 @@ export type FilterRangeTypeInput = {
   to?: string | null | undefined;
 };
 
+export type PlaceOrderErrorCodes =
+  | 'CART_NOT_ACTIVE'
+  | 'CART_NOT_FOUND'
+  | 'GUEST_EMAIL_MISSING'
+  | 'UNABLE_TO_PLACE_ORDER'
+  | 'UNDEFINED';
+
 /** Defines the filters to be used in the search. A filter contains at least one attribute, a comparison operator, and the value that is being searched for. */
 export type ProductAttributeFilterInput = {
   /** Deprecated: use `category_uid` to filter product by category ID. */
@@ -249,10 +313,532 @@ export type SortEnum =
   | 'ASC'
   | 'DESC';
 
+export type CartFieldsFragment = { id: string, total_quantity: number, itemsV2: { items: Array<
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+     | null> } | null, shipping_addresses: Array<{ selected_shipping_method: { price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null };
+
+export type CreateGuestCartMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CreateGuestCartMutation = { createGuestCart: { cart: { id: string } | null } | null };
+
+export type CartQueryVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type CartQuery = { cart: { id: string, total_quantity: number, itemsV2: { items: Array<
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+       | null> } | null, shipping_addresses: Array<{ selected_shipping_method: { price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } | null };
+
+export type AddToCartMutationVariables = Exact<{
+  cartId: string;
+  sku: string;
+  quantity: number;
+}>;
+
+
+export type AddToCartMutation = { addProductsToCart: { cart: { id: string, total_quantity: number, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, shipping_addresses: Array<{ selected_shipping_method: { price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null }, user_errors: Array<
+      | { code: CartUserInputErrorType, message: string }
+      | { code: CartUserInputErrorType, message: string }
+     | null> } | null };
+
+export type UpdateCartItemMutationVariables = Exact<{
+  cartId: string;
+  uid: string | number;
+  quantity: number;
+}>;
+
+
+export type UpdateCartItemMutation = { updateCartItems: { cart: { id: string, total_quantity: number, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, shipping_addresses: Array<{ selected_shipping_method: { price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
+
+export type RemoveCartItemMutationVariables = Exact<{
+  cartId: string;
+  uid: string | number;
+}>;
+
+
+export type RemoveCartItemMutation = { removeItemFromCart: { cart: { id: string, total_quantity: number, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, shipping_addresses: Array<{ selected_shipping_method: { price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
+
+export type CheckoutFieldsFragment = { email: string | null, id: string, total_quantity: number, shipping_addresses: Array<{ firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null, available_shipping_methods: Array<{ carrier_code: string, carrier_title: string, method_code: string | null, method_title: string | null, available: boolean, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null> | null, selected_shipping_method: { carrier_code: string, method_code: string, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, billing_address: { firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null } | null, available_payment_methods: Array<{ code: string, title: string } | null> | null, selected_payment_method: { code: string } | null, itemsV2: { items: Array<
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+      | { uid: string, quantity: number, product:
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+        , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+     | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null };
+
+export type CheckoutQueryVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type CheckoutQuery = { cart: { email: string | null, id: string, total_quantity: number, shipping_addresses: Array<{ firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null, available_shipping_methods: Array<{ carrier_code: string, carrier_title: string, method_code: string | null, method_title: string | null, available: boolean, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null> | null, selected_shipping_method: { carrier_code: string, method_code: string, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, billing_address: { firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null } | null, available_payment_methods: Array<{ code: string, title: string } | null> | null, selected_payment_method: { code: string } | null, itemsV2: { items: Array<
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+        | { uid: string, quantity: number, product:
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+          , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+       | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } | null };
+
+export type SetCheckoutAddressMutationVariables = Exact<{
+  cartId: string;
+  email: string;
+  shipping: CartAddressInput;
+  billing: BillingAddressInput;
+}>;
+
+
+export type SetCheckoutAddressMutation = { setGuestEmailOnCart: { cart: { id: string } } | null, setShippingAddressesOnCart: { cart: { id: string } } | null, setBillingAddressOnCart: { cart: { email: string | null, id: string, total_quantity: number, shipping_addresses: Array<{ firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null, available_shipping_methods: Array<{ carrier_code: string, carrier_title: string, method_code: string | null, method_title: string | null, available: boolean, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null> | null, selected_shipping_method: { carrier_code: string, method_code: string, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, billing_address: { firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null } | null, available_payment_methods: Array<{ code: string, title: string } | null> | null, selected_payment_method: { code: string } | null, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
+
+export type SetShippingMethodMutationVariables = Exact<{
+  cartId: string;
+  carrierCode: string;
+  methodCode: string;
+}>;
+
+
+export type SetShippingMethodMutation = { setShippingMethodsOnCart: { cart: { email: string | null, id: string, total_quantity: number, shipping_addresses: Array<{ firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null, available_shipping_methods: Array<{ carrier_code: string, carrier_title: string, method_code: string | null, method_title: string | null, available: boolean, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null> | null, selected_shipping_method: { carrier_code: string, method_code: string, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, billing_address: { firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null } | null, available_payment_methods: Array<{ code: string, title: string } | null> | null, selected_payment_method: { code: string } | null, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
+
+export type SetPaymentMethodMutationVariables = Exact<{
+  cartId: string;
+  code: string;
+}>;
+
+
+export type SetPaymentMethodMutation = { setPaymentMethodOnCart: { cart: { email: string | null, id: string, total_quantity: number, shipping_addresses: Array<{ firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null, available_shipping_methods: Array<{ carrier_code: string, carrier_title: string, method_code: string | null, method_title: string | null, available: boolean, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null> | null, selected_shipping_method: { carrier_code: string, method_code: string, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, billing_address: { firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null } | null, available_payment_methods: Array<{ code: string, title: string } | null> | null, selected_payment_method: { code: string } | null, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
+
+export type PlaceOrderMutationVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type PlaceOrderMutation = { placeOrder: { orderV2: { number: string } | null, errors: Array<{ code: PlaceOrderErrorCodes, message: string } | null> } | null };
+
+export type CheckoutCountryQueryVariables = Exact<{
+  code: string;
+}>;
+
+
+export type CheckoutCountryQuery = { country: { full_name_locale: string | null, available_regions: Array<{ id: number | null, name: string | null } | null> | null } | null, storeConfig: { countries_with_required_region: string | null } | null };
+
 export type MenuCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type MenuCategoriesQuery = { categories: { items: Array<{ uid: string, children: Array<{ uid: string, name: string | null, url_key: string | null, include_in_menu: number | null, position: number | null, children: Array<{ uid: string, name: string | null, url_key: string | null, include_in_menu: number | null, position: number | null } | null> | null } | null> | null } | null> | null } | null };
+
+export type CategoryCountsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CategoryCountsQuery = { categories: { items: Array<{ children: Array<{ url_key: string | null, include_in_menu: number | null, product_count: number | null } | null> | null } | null> | null } | null };
+
+export type PopularCategoriesQueryVariables = Exact<{
+  urlKeys?: Array<string | null | undefined> | string | null | undefined;
+}>;
+
+
+export type PopularCategoriesQuery = { categories: { items: Array<{ uid: string, name: string | null, url_key: string | null, image: string | null, product_count: number | null, products: { items: Array<
+          | { small_image: { url: string | null, label: string | null } | null }
+          | { small_image: { url: string | null, label: string | null } | null }
+          | { small_image: { url: string | null, label: string | null } | null }
+          | { small_image: { url: string | null, label: string | null } | null }
+          | { small_image: { url: string | null, label: string | null } | null }
+          | { small_image: { url: string | null, label: string | null } | null }
+         | null> | null } | null } | null> | null } | null };
 
 export type CategoryByUrlKeyQueryVariables = Exact<{
   urlKey: string;
@@ -270,12 +856,27 @@ export type ProductListQueryVariables = Exact<{
 
 
 export type ProductListQuery = { products: { total_count: number | null, page_info: { current_page: number | null, page_size: number | null, total_pages: number | null } | null, sort_fields: { default: string | null, options: Array<{ label: string | null, value: string | null } | null> | null } | null, aggregations: Array<{ attribute_code: string, label: string | null, position: number | null, options: Array<{ label: string | null, value: string, count: number | null } | null> | null } | null> | null, items: Array<
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+     | null> | null } | null };
+
+export type CatalogPageQueryVariables = Exact<{
+  pageSize: number;
+  currentPage: number;
+}>;
+
+
+export type CatalogPageQuery = { products: { total_count: number | null, items: Array<
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
      | null> | null } | null };
 
 export type ProductsByCategoryQueryVariables = Exact<{
@@ -300,12 +901,72 @@ export type ProductByUrlKeyQueryVariables = Exact<{
 
 
 export type ProductByUrlKeyQuery = { products: { items: Array<
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, description: { html: string } | null }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, description: { html: string } | null }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, description: { html: string } | null }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, description: { html: string } | null }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, description: { html: string } | null }
-      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, description: { html: string } | null }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, meta_title: string | null, meta_description: string | null, meta_keyword: string | null, small_image: { url: string | null, label: string | null } | null, media_gallery: Array<
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+         | null> | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, short_description: { html: string } | null, description: { html: string } | null, categories: Array<{ uid: string, name: string | null, url_key: string | null, level: number | null } | null> | null, related_products: Array<
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+         | null> | null }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, meta_title: string | null, meta_description: string | null, meta_keyword: string | null, small_image: { url: string | null, label: string | null } | null, media_gallery: Array<
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+         | null> | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, short_description: { html: string } | null, description: { html: string } | null, categories: Array<{ uid: string, name: string | null, url_key: string | null, level: number | null } | null> | null, related_products: Array<
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+         | null> | null }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, meta_title: string | null, meta_description: string | null, meta_keyword: string | null, small_image: { url: string | null, label: string | null } | null, media_gallery: Array<
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+         | null> | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, short_description: { html: string } | null, description: { html: string } | null, categories: Array<{ uid: string, name: string | null, url_key: string | null, level: number | null } | null> | null, related_products: Array<
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+         | null> | null }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, meta_title: string | null, meta_description: string | null, meta_keyword: string | null, small_image: { url: string | null, label: string | null } | null, media_gallery: Array<
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+         | null> | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, short_description: { html: string } | null, description: { html: string } | null, categories: Array<{ uid: string, name: string | null, url_key: string | null, level: number | null } | null> | null, related_products: Array<
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+         | null> | null }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, meta_title: string | null, meta_description: string | null, meta_keyword: string | null, small_image: { url: string | null, label: string | null } | null, media_gallery: Array<
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+         | null> | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, short_description: { html: string } | null, description: { html: string } | null, categories: Array<{ uid: string, name: string | null, url_key: string | null, level: number | null } | null> | null, related_products: Array<
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+         | null> | null }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, meta_title: string | null, meta_description: string | null, meta_keyword: string | null, small_image: { url: string | null, label: string | null } | null, media_gallery: Array<
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+          | { url: string | null, label: string | null, position: number | null, disabled: boolean | null }
+         | null> | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } }, short_description: { html: string } | null, description: { html: string } | null, categories: Array<{ uid: string, name: string | null, url_key: string | null, level: number | null } | null> | null, related_products: Array<
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+          | { uid: string, sku: string | null, name: string | null, url_key: string | null, stock_status: ProductStockStatus | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+         | null> | null }
      | null> | null } | null };
 
 export type StoreConfigQueryVariables = Exact<{ [key: string]: never; }>;
@@ -338,7 +999,903 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
-
+export const CartFieldsFragmentDoc = new TypedDocumentString(`
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}
+    `, {"fragmentName":"CartFields"}) as unknown as TypedDocumentString<CartFieldsFragment, unknown>;
+export const CheckoutFieldsFragmentDoc = new TypedDocumentString(`
+    fragment CheckoutFields on Cart {
+  ...CartFields
+  email
+  shipping_addresses {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+    available_shipping_methods {
+      carrier_code
+      carrier_title
+      method_code
+      method_title
+      available
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+    selected_shipping_method {
+      carrier_code
+      method_code
+    }
+  }
+  billing_address {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+  }
+  available_payment_methods {
+    code
+    title
+  }
+  selected_payment_method {
+    code
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}`, {"fragmentName":"CheckoutFields"}) as unknown as TypedDocumentString<CheckoutFieldsFragment, unknown>;
+export const CreateGuestCartDocument = new TypedDocumentString(`
+    mutation CreateGuestCart {
+  createGuestCart {
+    cart {
+      id
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CreateGuestCartMutation, CreateGuestCartMutationVariables>;
+export const CartDocument = new TypedDocumentString(`
+    query Cart($cartId: String!) {
+  cart(cart_id: $cartId) {
+    ...CartFields
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}`) as unknown as TypedDocumentString<CartQuery, CartQueryVariables>;
+export const AddToCartDocument = new TypedDocumentString(`
+    mutation AddToCart($cartId: String!, $sku: String!, $quantity: Float!) {
+  addProductsToCart(
+    cartId: $cartId
+    cartItems: [{ sku: $sku, quantity: $quantity }]
+  ) {
+    cart {
+      ...CartFields
+    }
+    user_errors {
+      code
+      message
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}`) as unknown as TypedDocumentString<AddToCartMutation, AddToCartMutationVariables>;
+export const UpdateCartItemDocument = new TypedDocumentString(`
+    mutation UpdateCartItem($cartId: String!, $uid: ID!, $quantity: Float!) {
+  updateCartItems(
+    input: { cart_id: $cartId, cart_items: [{ cart_item_uid: $uid, quantity: $quantity }] }
+  ) {
+    cart {
+      ...CartFields
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}`) as unknown as TypedDocumentString<UpdateCartItemMutation, UpdateCartItemMutationVariables>;
+export const RemoveCartItemDocument = new TypedDocumentString(`
+    mutation RemoveCartItem($cartId: String!, $uid: ID!) {
+  removeItemFromCart(input: { cart_id: $cartId, cart_item_uid: $uid }) {
+    cart {
+      ...CartFields
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}`) as unknown as TypedDocumentString<RemoveCartItemMutation, RemoveCartItemMutationVariables>;
+export const CheckoutDocument = new TypedDocumentString(`
+    query Checkout($cartId: String!) {
+  cart(cart_id: $cartId) {
+    ...CheckoutFields
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}
+fragment CheckoutFields on Cart {
+  ...CartFields
+  email
+  shipping_addresses {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+    available_shipping_methods {
+      carrier_code
+      carrier_title
+      method_code
+      method_title
+      available
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+    selected_shipping_method {
+      carrier_code
+      method_code
+    }
+  }
+  billing_address {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+  }
+  available_payment_methods {
+    code
+    title
+  }
+  selected_payment_method {
+    code
+  }
+}`) as unknown as TypedDocumentString<CheckoutQuery, CheckoutQueryVariables>;
+export const SetCheckoutAddressDocument = new TypedDocumentString(`
+    mutation SetCheckoutAddress($cartId: String!, $email: String!, $shipping: CartAddressInput!, $billing: BillingAddressInput!) {
+  setGuestEmailOnCart(input: { cart_id: $cartId, email: $email }) {
+    cart {
+      id
+    }
+  }
+  setShippingAddressesOnCart(
+    input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }
+  ) {
+    cart {
+      id
+    }
+  }
+  setBillingAddressOnCart(input: { cart_id: $cartId, billing_address: $billing }) {
+    cart {
+      ...CheckoutFields
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}
+fragment CheckoutFields on Cart {
+  ...CartFields
+  email
+  shipping_addresses {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+    available_shipping_methods {
+      carrier_code
+      carrier_title
+      method_code
+      method_title
+      available
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+    selected_shipping_method {
+      carrier_code
+      method_code
+    }
+  }
+  billing_address {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+  }
+  available_payment_methods {
+    code
+    title
+  }
+  selected_payment_method {
+    code
+  }
+}`) as unknown as TypedDocumentString<SetCheckoutAddressMutation, SetCheckoutAddressMutationVariables>;
+export const SetShippingMethodDocument = new TypedDocumentString(`
+    mutation SetShippingMethod($cartId: String!, $carrierCode: String!, $methodCode: String!) {
+  setShippingMethodsOnCart(
+    input: {
+      cart_id: $cartId
+      shipping_methods: [{ carrier_code: $carrierCode, method_code: $methodCode }]
+    }
+  ) {
+    cart {
+      ...CheckoutFields
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}
+fragment CheckoutFields on Cart {
+  ...CartFields
+  email
+  shipping_addresses {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+    available_shipping_methods {
+      carrier_code
+      carrier_title
+      method_code
+      method_title
+      available
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+    selected_shipping_method {
+      carrier_code
+      method_code
+    }
+  }
+  billing_address {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+  }
+  available_payment_methods {
+    code
+    title
+  }
+  selected_payment_method {
+    code
+  }
+}`) as unknown as TypedDocumentString<SetShippingMethodMutation, SetShippingMethodMutationVariables>;
+export const SetPaymentMethodDocument = new TypedDocumentString(`
+    mutation SetPaymentMethod($cartId: String!, $code: String!) {
+  setPaymentMethodOnCart(
+    input: { cart_id: $cartId, payment_method: { code: $code } }
+  ) {
+    cart {
+      ...CheckoutFields
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}
+fragment CheckoutFields on Cart {
+  ...CartFields
+  email
+  shipping_addresses {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+    available_shipping_methods {
+      carrier_code
+      carrier_title
+      method_code
+      method_title
+      available
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+    selected_shipping_method {
+      carrier_code
+      method_code
+    }
+  }
+  billing_address {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+  }
+  available_payment_methods {
+    code
+    title
+  }
+  selected_payment_method {
+    code
+  }
+}`) as unknown as TypedDocumentString<SetPaymentMethodMutation, SetPaymentMethodMutationVariables>;
+export const PlaceOrderDocument = new TypedDocumentString(`
+    mutation PlaceOrder($cartId: String!) {
+  placeOrder(input: { cart_id: $cartId }) {
+    orderV2 {
+      number
+    }
+    errors {
+      code
+      message
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PlaceOrderMutation, PlaceOrderMutationVariables>;
+export const CheckoutCountryDocument = new TypedDocumentString(`
+    query CheckoutCountry($code: String!) {
+  country(id: $code) {
+    full_name_locale
+    available_regions {
+      id
+      name
+    }
+  }
+  storeConfig {
+    countries_with_required_region
+  }
+}
+    `) as unknown as TypedDocumentString<CheckoutCountryQuery, CheckoutCountryQueryVariables>;
 export const MenuCategoriesDocument = new TypedDocumentString(`
     query MenuCategories {
   categories {
@@ -362,6 +1919,40 @@ export const MenuCategoriesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MenuCategoriesQuery, MenuCategoriesQueryVariables>;
+export const CategoryCountsDocument = new TypedDocumentString(`
+    query CategoryCounts {
+  categories {
+    items {
+      children {
+        url_key
+        include_in_menu
+        product_count
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CategoryCountsQuery, CategoryCountsQueryVariables>;
+export const PopularCategoriesDocument = new TypedDocumentString(`
+    query PopularCategories($urlKeys: [String]) {
+  categories(filters: { url_key: { in: $urlKeys } }) {
+    items {
+      uid
+      name
+      url_key
+      image
+      product_count
+      products(pageSize: 1, sort: { position: ASC }) {
+        items {
+          small_image {
+            url
+            label
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PopularCategoriesQuery, PopularCategoriesQueryVariables>;
 export const CategoryByUrlKeyDocument = new TypedDocumentString(`
     query CategoryByUrlKey($urlKey: String!) {
   categories(filters: { url_key: { eq: $urlKey } }) {
@@ -385,7 +1976,7 @@ export const CategoryByUrlKeyDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<CategoryByUrlKeyQuery, CategoryByUrlKeyQueryVariables>;
 export const ProductListDocument = new TypedDocumentString(`
-    query ProductList($filter: ProductAttributeFilterInput!, $sort: ProductAttributeSortInput, $pageSize: Int = 12, $currentPage: Int = 1) {
+    query ProductList($filter: ProductAttributeFilterInput!, $sort: ProductAttributeSortInput, $pageSize: Int = 40, $currentPage: Int = 1) {
   products(
     filter: $filter
     sort: $sort
@@ -421,6 +2012,7 @@ export const ProductListDocument = new TypedDocumentString(`
       name
       url_key
       stock_status
+      min_sale_qty
       small_image {
         url
         label
@@ -437,6 +2029,33 @@ export const ProductListDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ProductListQuery, ProductListQueryVariables>;
+export const CatalogPageDocument = new TypedDocumentString(`
+    query CatalogPage($pageSize: Int!, $currentPage: Int!) {
+  products(filter: {  }, pageSize: $pageSize, currentPage: $currentPage) {
+    total_count
+    items {
+      uid
+      sku
+      name
+      url_key
+      stock_status
+      min_sale_qty
+      small_image {
+        url
+        label
+      }
+      price_range {
+        minimum_price {
+          final_price {
+            value
+            currency
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CatalogPageQuery, CatalogPageQueryVariables>;
 export const ProductsByCategoryDocument = new TypedDocumentString(`
     query ProductsByCategory($uid: String!, $pageSize: Int = 24, $currentPage: Int = 1) {
   products(
@@ -474,9 +2093,20 @@ export const ProductByUrlKeyDocument = new TypedDocumentString(`
       sku
       name
       url_key
+      stock_status
+      min_sale_qty
+      meta_title
+      meta_description
+      meta_keyword
       small_image {
         url
         label
+      }
+      media_gallery {
+        url
+        label
+        position
+        disabled
       }
       price_range {
         minimum_price {
@@ -486,8 +2116,37 @@ export const ProductByUrlKeyDocument = new TypedDocumentString(`
           }
         }
       }
+      short_description {
+        html
+      }
       description {
         html
+      }
+      categories {
+        uid
+        name
+        url_key
+        level
+      }
+      related_products {
+        uid
+        sku
+        name
+        url_key
+        stock_status
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+        price_range {
+          minimum_price {
+            final_price {
+              value
+              currency
+            }
+          }
+        }
       }
     }
   }

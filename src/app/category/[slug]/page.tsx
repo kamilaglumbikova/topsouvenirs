@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCategory, getCategoryProducts } from "@/lib/magento";
 import { parseListParams } from "@/lib/list-params";
 import { pick, toDescription } from "@/lib/seo";
+import { menuLayout } from "@/config/site";
+import { cn } from "@/lib/utils";
 import { ProductCard } from "@/components/product/product-card";
 import { FilterBar } from "@/components/category/filter-bar";
 import { Pagination } from "@/components/category/pagination";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 
 export async function generateMetadata({
   params,
@@ -25,8 +27,12 @@ export async function generateMetadata({
   };
 }
 
-// Stránka sama je jen "skořápka". Obsah závisí na URL (slug, filtry),
-// proto je v <Suspense> a skeleton se ukáže okamžitě.
+// Bez levého menu je stránka přes celou šířku main, proto si drží vlastní kontejner
+const container = cn(menuLayout === "top" && "mx-auto max-w-7xl px-4 py-6");
+
+const productGrid =
+  "grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]";
+
 export default function CategoryPage(props: PageProps<"/category/[slug]">) {
   return (
     <Suspense fallback={<CategorySkeleton />}>
@@ -48,53 +54,47 @@ async function CategoryContent({
   const pathname = `/category/${category.url_key}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      {/* Drobečková navigace */}
-      <nav
-        aria-label="Drobečková navigace"
-        className="mb-4 text-sm text-muted-foreground"
-      >
-        <Link href="/" className="hover:underline">
-          Domů
-        </Link>
-        {category.breadcrumbs.map((b) => (
-          <span key={b.uid}>
-            {" / "}
-            <Link href={`/category/${b.url_key}`} className="hover:underline">
-              {b.name}
-            </Link>
-          </span>
-        ))}
-        {" / "}
-        <span className="text-foreground">{category.name}</span>
-      </nav>
+    <div className={container}>
+      <Breadcrumbs
+        className="mb-3"
+        items={category.breadcrumbs.map((b) => ({
+          name: b.name,
+          href: `/category/${b.url_key}`,
+        }))}
+        current={category.name}
+      />
 
-      <h1 className="text-3xl font-bold">{category.name}</h1>
+      <h1 className="text-[clamp(30px,4vw,46px)] leading-[1.08] font-extrabold text-balance">
+        {category.name}
+      </h1>
       {category.description && (
         <div
-          className="prose mt-3 max-w-none text-muted-foreground"
+          className="mt-1.5 max-w-[70ch] text-subtle"
           dangerouslySetInnerHTML={{ __html: category.description }}
         />
       )}
 
-      <div className="mt-8">
+      <div className="mt-4">
         <FilterBar
           filters={list.filters}
           params={listParams}
           pathname={pathname}
+          shown={list.items.length}
           total={list.total}
           sortOptions={list.sortOptions}
           defaultSort={list.defaultSort}
         />
 
         {list.items.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+          <ul className={productGrid}>
             {list.items.map((p) => (
-              <ProductCard key={p.uid} product={p} />
+              <li key={p.uid} className="flex">
+                <ProductCard product={p} />
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <p className="py-16 text-center text-muted-foreground">
+          <p className="py-16 text-center text-subtle">
             Žádné produkty neodpovídají filtrům.
           </p>
         )}
@@ -112,16 +112,13 @@ async function CategoryContent({
 
 function CategorySkeleton() {
   return (
-    <div className="mx-auto max-w-7xl animate-pulse px-4 py-6">
-      <div className="mb-4 h-4 w-48 rounded bg-muted" />
-      <div className="h-9 w-64 rounded bg-muted" />
-      <div className="mt-8 mb-6 flex gap-2 border-b pb-4">
-        <div className="h-8 w-24 rounded-full bg-muted" />
-        <div className="h-8 w-24 rounded-full bg-muted" />
-      </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+    <div className={cn(container, "animate-pulse")}>
+      <div className="mb-3 h-4 w-40 rounded bg-muted" />
+      <div className="h-11 w-64 rounded-lg bg-muted" />
+      <div className="mt-4 mb-4 h-15 rounded-[14px] bg-soft" />
+      <div className={productGrid}>
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="aspect-square rounded-lg bg-muted" />
+          <div key={i} className="aspect-[4/5] rounded-2xl bg-muted" />
         ))}
       </div>
     </div>

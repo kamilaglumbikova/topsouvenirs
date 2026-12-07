@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 
 type Option = { label: string; count: number; active: boolean; href: string };
 
-// Jedna "pilulka" s rozbalovacím seznamem hodnot (jako na radbag.de)
 export function FilterDropdown({
   label,
   activeCount,
@@ -21,7 +20,6 @@ export function FilterDropdown({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  // po kliknutí na filtr se změní URL → dropdown zavřít
   const url = `${usePathname()}?${useSearchParams()}`;
   const [lastUrl, setLastUrl] = useState(url);
   if (url !== lastUrl) {
@@ -29,7 +27,6 @@ export function FilterDropdown({
     setOpen(false);
   }
 
-  // zavřít kliknutím mimo nebo Escapem
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
@@ -52,40 +49,45 @@ export function FilterDropdown({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         className={cn(
-          "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition hover:border-foreground",
-          activeCount > 0 && "border-foreground bg-foreground text-background",
+          "flex h-10 items-center gap-1.5 rounded-[10px] border bg-card px-3 text-[15px] transition-colors hover:border-brand/35",
+          activeCount > 0 &&
+            "border-brand bg-brand-soft font-semibold text-brand hover:border-brand",
         )}
       >
         {label}
         {activeCount > 0 && <span className="text-xs">({activeCount})</span>}
         <ChevronDown
-          className={cn("size-4 transition", open && "rotate-180")}
+          className={cn(
+            "size-4 text-subtle transition",
+            activeCount > 0 && "text-brand",
+            open && "rotate-180",
+          )}
           aria-hidden
         />
       </button>
 
       {open && (
-        <ul className="absolute left-0 top-full z-30 mt-2 max-h-80 min-w-56 overflow-y-auto rounded-lg border bg-background p-2 shadow-lg">
+        <ul className="absolute top-full left-0 z-20 mt-2 max-h-80 min-w-56 overflow-y-auto rounded-xl border bg-card p-1.5 shadow-[0_12px_32px_-12px_rgba(20,30,80,.3)]">
           {options.map((option) => (
             <li key={option.href}>
               <Link
                 href={option.href}
                 scroll={false}
                 aria-current={option.active ? "true" : undefined}
-                className="flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted"
+                className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[15px] hover:bg-soft"
               >
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-4 shrink-0 items-center justify-center rounded border text-[10px]",
+                    "flex size-4.5 shrink-0 items-center justify-center rounded border text-[11px]",
                     option.active &&
-                      "border-primary bg-primary text-primary-foreground",
+                      "border-brand bg-brand text-brand-foreground",
                   )}
                 >
                   {option.active && "✓"}
                 </span>
                 <span className="flex-1">{option.label}</span>
-                <span className="text-muted-foreground">{option.count}</span>
+                <span className="text-sm text-subtle">{option.count}</span>
               </Link>
             </li>
           ))}

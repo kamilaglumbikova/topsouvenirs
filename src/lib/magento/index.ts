@@ -3,19 +3,27 @@ import { cacheLife, cacheTag } from "next/cache";
 import { magentoFetch } from "./client";
 import {
   CategoryByUrlKeyQuery,
+  CatalogPageQuery,
+  CategoryCountsQuery,
   CmsPageMetaQuery,
   MenuCategoriesQuery,
+  PopularCategoriesQuery,
   ProductByUrlKeyQuery,
   ProductListQuery,
   StoreConfigQuery,
 } from "./queries";
+import { CheckoutCountryQuery } from "./checkout-queries";
 import { banners } from "./mock-data";
+import { siteInfo } from "@/config/site";
 import type {
   Category,
   CategoryDetail,
+  CategoryTile,
+  Country,
   ListParams,
   MenuItem,
   Product,
+  ProductDetail,
   ProductList,
 } from "./types";
 import type {
@@ -38,6 +46,7 @@ type MagentoProduct = {
   };
   description?: { html: string } | null;
   stock_status?: string | null;
+  min_sale_qty?: number | null;
 };
 
 function toProduct(p: MagentoProduct): Product {
@@ -61,6 +70,7 @@ function toProduct(p: MagentoProduct): Product {
     },
     description: p.description ? { html: p.description.html } : undefined,
     inStock: p.stock_status ? p.stock_status === "IN_STOCK" : undefined,
+    minQty: p.min_sale_qty || 1,
   };
 }
 
@@ -157,7 +167,7 @@ function toMagentoFilter(categoryUid: string, filters: ListParams["filters"]) {
 export async function getCategoryProducts(
   categoryUid: string,
   params: ListParams,
-  pageSize = 12,
+  pageSize = 40,
 ): Promise<ProductList> {
   "use cache";
   cacheLife("minutes");
@@ -216,14 +226,65 @@ export async function getProductsByCategory(
   return list.items;
 }
 
-export async function getProduct(urlKey: string): Promise<Product | null> {
+export async function getProduct(
+  urlKey: string,
+): Promise<ProductDetail | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("products");
 
   const data = await magentoFetch(ProductByUrlKeyQuery, { urlKey });
   const p = data.products?.items?.[0];
-  return p ? toProduct(p) : null;
+  if (!p) return null;
+
+  const product = toProduct(p);
+  const images = (p.media_gallery ?? [])
+    .filter(notNull)
+    .filter((m) => !m.disabled && m.url)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+    .map((m) => ({ url: m.url!, label: m.label || product.name }));
+  // Produkt bez galerie: aspoň malý obrázek
+  if (!images.length && product.small_image.url)
+    images.push(product.small_image);
+
+  // Kategorie s nejvyšší úrovní je ta nejkonkrétnější
+  const category = (p.categories ?? [])
+    .filter(notNull)
+    .filter((c) => c.url_key)
+    .sort((a, b) => (b.level ?? 0) - (a.level ?? 0))[0];
+
+  return {
+    ...product,
+    images,
+    shortDescription: p.short_description?.html || undefined,
+    category: category && {
+      uid: category.uid,
+      name: category.name ?? "",
+      url_key: category.url_key!,
+    },
+    meta: {
+      title: p.meta_title ?? undefined,
+      description: p.meta_description ?? undefined,
+      keywords: p.meta_keyword ?? undefined,
+    },
+    related: (p.related_products ?? []).filter(notNull).map(toProduct),
+  };
+}
+
+// "Ze stejné série": související produkty z adminu, jinak další produkty
+// ze stejné kategorie (bez aktuálního produktu)
+export async function getSimilarProducts(
+  product: ProductDetail,
+  limit = 10,
+): Promise<Product[]> {
+  if (product.related.length) return product.related.slice(0, limit);
+  if (!product.category) return [];
+  const list = await getCategoryProducts(
+    product.category.uid,
+    { filters: {}, page: 1 },
+    limit + 1,
+  );
+  return list.items.filter((p) => p.uid !== product.uid).slice(0, limit);
 }
 
 // Magento nemá "top produkty" jako takové. Zatím bereme první kategorii z menu.
@@ -233,6 +294,80 @@ export async function getTopProducts(limit = 15): Promise<Product[]> {
     process.env.MAGENTO_TOP_CATEGORY ?? (await getCategories())[0]?.url_key;
   if (!urlKey) return [];
   return getProductsByCategory(urlKey, limit);
+}
+
+// Náhodné produkty z celého katalogu (zatím místo "Novinek": Magento neumí
+// řadit podle data přidání). Výběr se drží v cache hodinu, pak se vylosuje nový.
+export async function getRandomProducts(limit = 10): Promise<Product[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const first = await magentoFetch(CatalogPageQuery, {
+    pageSize: 1,
+    currentPage: 1,
+  });
+  const total = first.products?.total_count ?? 0;
+  if (!total) return [];
+
+  // Náhodná různá pořadí v katalogu; každé načteme jako stránku o 1 produktu
+  const picks = new Set<number>();
+  while (picks.size < Math.min(limit, total))
+    picks.add(Math.floor(Math.random() * total) + 1);
+
+  const pages = await Promise.all(
+    [...picks].map((page) =>
+      magentoFetch(CatalogPageQuery, { pageSize: 1, currentPage: page }),
+    ),
+  );
+  return pages
+    .map((d) => d.products?.items?.[0])
+    .filter(notNull)
+    .map(toProduct);
+}
+
+// Oblíbené kategorie na homepage: ty ze siteInfo.popularCategories, jinak
+// kategorie z menu s nejvíce produkty. Magento kategoriím obrázky zatím nemá,
+// proto jako záložní obrázek bereme fotku prvního produktu kategorie.
+export async function getPopularCategories(limit = 8): Promise<CategoryTile[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("categories");
+
+  let urlKeys = siteInfo.popularCategories;
+  if (!urlKeys.length) {
+    const counts = await magentoFetch(CategoryCountsQuery);
+    urlKeys = (counts.categories?.items?.[0]?.children ?? [])
+      .filter(notNull)
+      .filter((c) => c.include_in_menu !== 0 && c.url_key)
+      .sort((a, b) => (b.product_count ?? 0) - (a.product_count ?? 0))
+      .slice(0, limit)
+      .map((c) => c.url_key!);
+  }
+  if (!urlKeys.length) return [];
+
+  const data = await magentoFetch(PopularCategoriesQuery, { urlKeys });
+  const tiles = (data.categories?.items ?? []).filter(notNull).map((c) => {
+    const photo = c.products?.items?.[0]?.small_image;
+    // image kategorie bývá podle verze Magenta i relativní cesta; bereme jen celou URL
+    const image = c.image?.startsWith("http")
+      ? { url: c.image, label: c.name ?? "" }
+      : photo?.url
+        ? { url: photo.url, label: photo.label ?? c.name ?? "" }
+        : undefined;
+    return {
+      uid: c.uid,
+      name: c.name ?? "",
+      url_key: c.url_key ?? "",
+      productCount: c.product_count ?? 0,
+      image,
+    };
+  });
+
+  // Magento vrací kategorie v pořadí podle sebe, ne podle filtru
+  return urlKeys
+    .map((key) => tiles.find((t) => t.url_key === key))
+    .filter(notNull);
 }
 
 // Bannery zatím zůstávají jako demo data (v Magentu později CMS bloky).
@@ -254,11 +389,20 @@ export async function getStoreLogo() {
   const c = await getStoreConfig();
   if (!c?.header_logo_src || !c.secure_base_media_url) return null;
 
+  // Rozměry musí odpovídat skutečnému poměru stran loga, jinak Next hlásí
+  // "width or height modified". Ideálně je nastavit v Magento adminu
+  // (Content > Design > Configuration > Header > Logo Image Width/Height).
+  // Z Magenta je bereme jen když jsou vyplněné oba, jinak by se míchal
+  // nastavený rozměr se záložním a poměr stran by neseděl.
+  const dims =
+    c.logo_width && c.logo_height
+      ? { width: c.logo_width, height: c.logo_height }
+      : { width: 291, height: 82 };
+
   return {
     src: `${c.secure_base_media_url}logo/${c.header_logo_src}`,
     alt: c.logo_alt || c.store_name || "Logo",
-    width: c.logo_width ?? 180,
-    height: c.logo_height ?? 48,
+    ...dims,
   };
 }
 
@@ -269,4 +413,32 @@ export async function getCmsPageMeta(identifier: string) {
 
   const { cmsPage } = await magentoFetch(CmsPageMetaQuery, { identifier });
   return cmsPage ?? null;
+}
+
+// Země pro adresní formulář v pokladně (seznam je v config/site.ts)
+export async function getCheckoutCountries(): Promise<Country[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("store-config");
+
+  return Promise.all(
+    siteInfo.checkoutCountries.map(async (code) => {
+      const { country, storeConfig } = await magentoFetch(
+        CheckoutCountryQuery,
+        { code },
+      );
+      const regionRequired = storeConfig?.countries_with_required_region
+        ?.split(",")
+        .includes(code);
+      return {
+        code,
+        name: country?.full_name_locale ?? code,
+        regions: regionRequired
+          ? (country?.available_regions ?? [])
+              .filter(notNull)
+              .map((r) => ({ id: r.id ?? 0, name: r.name ?? "" }))
+          : [],
+      };
+    }),
+  );
 }

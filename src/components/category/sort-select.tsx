@@ -18,8 +18,8 @@ export function SortSelect({
   const value = `${params.sort ?? defaultSort}:${params.dir ?? "asc"}`;
 
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground">Řadit:</span>
+    <label className="flex items-center">
+      <span className="sr-only">Řazení</span>
       <select
         value={value}
         onChange={(e) => {
@@ -37,7 +37,7 @@ export function SortSelect({
             },
           );
         }}
-        className="rounded-md border bg-background px-2 py-1.5"
+        className="h-10 cursor-pointer rounded-[10px] border bg-card px-2.5 text-[15px]"
       >
         {options.flatMap((o) =>
           o.value === "price"

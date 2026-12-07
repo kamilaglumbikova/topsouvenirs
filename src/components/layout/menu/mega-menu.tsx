@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import type { MenuItem } from "@/lib/magento/types";
 import { cn } from "@/lib/utils";
 
-// Tlačítko "Kategorie" + panel se všemi kategoriemi ve sloupcích.
-// Používá se jako hlavní menu ve variantě "top" a jako mobilní menu ve variantě "left".
 export function MegaMenu({
   items,
   className,
@@ -17,7 +15,6 @@ export function MegaMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  // zavřít klávesou Escape nebo kliknutím mimo
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

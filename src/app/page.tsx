@@ -1,8 +1,8 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { Metadata } from "next";
 import {
   getBanners,
+  getPopularCategories,
+  getRandomProducts,
   getTopProducts,
   getCmsPageMeta,
   getStoreConfig,
@@ -10,6 +10,11 @@ import {
 import { pick } from "@/lib/seo";
 import CarouselProducts from "@/components/layout/carousel-products";
 import HeroBanner from "@/components/layout/hero-banner";
+import { Perks } from "@/components/home/perks";
+import { PopularCategories } from "@/components/home/popular-categories";
+import { SouvenirTopics } from "@/components/home/souvenir-topics";
+import { menuLayout } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStoreConfig();
@@ -26,40 +31,39 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [{ hero, promo }, products] = await Promise.all([
-    getBanners(),
-    getTopProducts(),
-  ]);
+  const [{ hero }, products, popularCategories, newProducts] =
+    await Promise.all([
+      getBanners(),
+      getTopProducts(),
+      getPopularCategories(),
+      // Zatím náhodný výběr: Magento neumí řadit podle data přidání
+      getRandomProducts(10),
+    ]);
+  const container = cn(menuLayout === "top" && "mx-auto max-w-7xl px-4");
 
   return (
-    <div className="space-y-16">
-      {/* Hero banner */}
-      <HeroBanner hero={hero} />
+    <div className="space-y-12">
+      {/* Hero banner a pod ním dlaždice s výhodami */}
+      <div className="space-y-4">
+        <HeroBanner hero={hero} />
+        <Perks className={container} />
+      </div>
 
-      {/* Top produkty */}
-      <CarouselProducts title="Top produkty" products={products} />
+      <PopularCategories categories={popularCategories} className={container} />
 
-      {/* Promo bannery */}
-      <section className="mx-auto grid max-w-7xl gap-6 px-4 md:grid-cols-2">
-        {promo.map((b) => (
-          <Link
-            key={b.title}
-            href={b.href}
-            className="relative block aspect-[2/1] overflow-hidden rounded-lg"
-          >
-            <Image
-              src={b.image}
-              alt={b.title}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-            <span className="absolute bottom-4 left-4 rounded bg-white/90 px-3 py-1 font-semibold text-black">
-              {b.title}
-            </span>
-          </Link>
-        ))}
-      </section>
+      <SouvenirTopics className={container} />
+
+      <CarouselProducts
+        title="Novinky"
+        products={newProducts}
+        className={container}
+      />
+
+      {/* <CarouselProducts
+        title="Top produkty"
+        products={products}
+        className={container}
+      /> */}
     </div>
   );
 }
