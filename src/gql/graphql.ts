@@ -279,13 +279,13 @@ export type ProductAttributeFilterInput = {
   category_url_path?: FilterEqualTypeInput | null | undefined;
   /** Attribute label: Description */
   description?: FilterMatchTypeInput | null | undefined;
-  /** Attribute label: Product Name */
+  /** Attribute label: Název položky */
   name?: FilterMatchTypeInput | null | undefined;
   /** Attribute label: Price */
   price?: FilterRangeTypeInput | null | undefined;
   /** Attribute label: Short Description */
   short_description?: FilterMatchTypeInput | null | undefined;
-  /** Attribute label: SKU */
+  /** Attribute label: Kód položky */
   sku?: FilterEqualTypeInput | null | undefined;
   /** The part of the URL that identifies the product */
   url_key?: FilterEqualTypeInput | null | undefined;
@@ -293,7 +293,7 @@ export type ProductAttributeFilterInput = {
 
 /** Specifies the attribute to use for sorting search results and indicates whether the results are sorted in ascending or descending order. It's possible to sort products using searchable attributes with enabled 'Use in Filter Options' option */
 export type ProductAttributeSortInput = {
-  /** Attribute label: Product Name */
+  /** Attribute label: Název položky */
   name?: SortEnum | null | undefined;
   /** Sort by the position assigned to each product. */
   position?: SortEnum | null | undefined;
@@ -848,6 +848,7 @@ export type CategoryByUrlKeyQueryVariables = Exact<{
 export type CategoryByUrlKeyQuery = { categories: { items: Array<{ uid: string, name: string | null, url_key: string | null, description: string | null, image: string | null, product_count: number | null, meta_title: string | null, meta_description: string | null, meta_keywords: string | null, breadcrumbs: Array<{ category_uid: string, category_name: string | null, category_url_key: string | null } | null> | null } | null> | null } | null };
 
 export type ProductListQueryVariables = Exact<{
+  search?: string | null | undefined;
   filter: ProductAttributeFilterInput;
   sort?: ProductAttributeSortInput | null | undefined;
   pageSize?: number | null | undefined;
@@ -980,6 +981,21 @@ export type CmsPageMetaQueryVariables = Exact<{
 
 
 export type CmsPageMetaQuery = { cmsPage: { title: string | null, meta_title: string | null, meta_description: string | null, meta_keywords: string | null } | null };
+
+export type SearchSuggestionsQueryVariables = Exact<{
+  search: string;
+  pageSize: number;
+}>;
+
+
+export type SearchSuggestionsQuery = { products: { total_count: number | null, items: Array<
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
+     | null> | null } | null, categories: { items: Array<{ uid: string, name: string | null, url_key: string | null, include_in_menu: number | null, product_count: number | null } | null> | null } | null };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -1976,8 +1992,9 @@ export const CategoryByUrlKeyDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<CategoryByUrlKeyQuery, CategoryByUrlKeyQueryVariables>;
 export const ProductListDocument = new TypedDocumentString(`
-    query ProductList($filter: ProductAttributeFilterInput!, $sort: ProductAttributeSortInput, $pageSize: Int = 40, $currentPage: Int = 1) {
+    query ProductList($search: String, $filter: ProductAttributeFilterInput!, $sort: ProductAttributeSortInput, $pageSize: Int = 40, $currentPage: Int = 1) {
   products(
+    search: $search
     filter: $filter
     sort: $sort
     pageSize: $pageSize
@@ -2182,3 +2199,37 @@ export const CmsPageMetaDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CmsPageMetaQuery, CmsPageMetaQueryVariables>;
+export const SearchSuggestionsDocument = new TypedDocumentString(`
+    query SearchSuggestions($search: String!, $pageSize: Int!) {
+  products(search: $search, pageSize: $pageSize) {
+    total_count
+    items {
+      uid
+      sku
+      name
+      url_key
+      small_image {
+        url
+        label
+      }
+      price_range {
+        minimum_price {
+          final_price {
+            value
+            currency
+          }
+        }
+      }
+    }
+  }
+  categories(filters: { name: { match: $search } }) {
+    items {
+      uid
+      name
+      url_key
+      include_in_menu
+      product_count
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SearchSuggestionsQuery, SearchSuggestionsQueryVariables>;

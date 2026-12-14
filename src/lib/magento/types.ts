@@ -65,6 +65,7 @@ export type ProductList = {
 
 // Co přijde z URL: ?price=10_20&sort=price&dir=asc&page=2
 export type ListParams = {
+  q?: string; // hledaný výraz (jen na /search)
   filters: Record<string, string[]>; // { price: ["10_20"], color: ["5", "7"] }
   sort?: string;
   dir?: "asc" | "desc";

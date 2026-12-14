@@ -2,7 +2,7 @@ import type { ListParams } from "@/lib/magento/types";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-const RESERVED = new Set(["sort", "dir", "page"]);
+const RESERVED = new Set(["q", "sort", "dir", "page"]);
 
 export function parseListParams(sp: SearchParams): ListParams {
   const first = (v: string | string[] | undefined) =>
@@ -19,7 +19,9 @@ export function parseListParams(sp: SearchParams): ListParams {
 
   const page = Number(first(sp.page)) || 1;
   const dir = first(sp.dir) === "desc" ? "desc" : "asc";
+  const q = first(sp.q)?.trim();
   return {
+    ...(q && { q }),
     filters,
     sort: first(sp.sort) || undefined,
     dir,
@@ -48,6 +50,7 @@ export function listHref(
   const page = changes.page ?? (resetPage ? 1 : current.page);
 
   const sp = new URLSearchParams();
+  if (current.q) sp.set("q", current.q);
   for (const [code, values] of Object.entries(filters)) {
     if (values.length) sp.set(code, values.join(","));
   }

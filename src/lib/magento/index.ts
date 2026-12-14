@@ -10,11 +10,13 @@ import {
   PopularCategoriesQuery,
   ProductByUrlKeyQuery,
   ProductListQuery,
+  SearchSuggestionsQuery,
   StoreConfigQuery,
 } from "./queries";
 import { CheckoutCountryQuery } from "./checkout-queries";
 import { banners } from "./mock-data";
 import { siteInfo } from "@/config/site";
+import { SEARCH_MIN_LENGTH, type SearchSuggestions } from "@/lib/search";
 import type {
   Category,
   CategoryDetail,
@@ -149,8 +151,13 @@ export async function getCategory(
 
 // Převod parametrů z URL na Magento filtr.
 // price "10_20" → { from: "10", to: "20" }, ostatní atributy → { in: [...] }
-function toMagentoFilter(categoryUid: string, filters: ListParams["filters"]) {
-  const filter: Record<string, unknown> = { category_uid: { eq: categoryUid } };
+function toMagentoFilter(
+  categoryUid: string | undefined,
+  filters: ListParams["filters"],
+) {
+  const filter: Record<string, unknown> = categoryUid
+    ? { category_uid: { eq: categoryUid } }
+    : {};
   for (const [code, values] of Object.entries(filters)) {
     if (!values.length) continue;
     if (code === "price") {
@@ -164,10 +171,11 @@ function toMagentoFilter(categoryUid: string, filters: ListParams["filters"]) {
   return filter as ProductAttributeFilterInput;
 }
 
-export async function getCategoryProducts(
-  categoryUid: string,
+// Společný výpis produktů pro kategorii i vyhledávání
+async function getProducts(
+  scope: { categoryUid?: string; search?: string },
   params: ListParams,
-  pageSize = 40,
+  pageSize: number,
 ): Promise<ProductList> {
   "use cache";
   cacheLife("minutes");
@@ -180,7 +188,8 @@ export async function getCategoryProducts(
     : undefined;
 
   const { products } = await magentoFetch(ProductListQuery, {
-    filter: toMagentoFilter(categoryUid, params.filters),
+    search: scope.search,
+    filter: toMagentoFilter(scope.categoryUid, params.filters),
     sort,
     pageSize,
     currentPage: params.page,
@@ -193,7 +202,8 @@ export async function getCategoryProducts(
     totalPages: products?.page_info?.total_pages ?? 1,
     filters: (products?.aggregations ?? [])
       .filter(notNull)
-      .filter((a) => a.attribute_code !== "category_uid") // kategorie máme v menu
+      // V kategorii je filtr kategorií zbytečný (máme menu), ve vyhledávání se hodí
+      .filter((a) => !scope.categoryUid || a.attribute_code !== "category_uid")
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
       .map((a) => ({
         code: a.attribute_code,
@@ -204,10 +214,97 @@ export async function getCategoryProducts(
           count: o.count ?? 0,
         })),
       })),
-    sortOptions: (products?.sort_fields?.options ?? [])
+    ...sorting(products?.sort_fields, Boolean(scope.search)),
+  };
+}
+
+// Při hledání Magento bez parametru sort řadí podle relevance, ale v sort_fields
+// ji nevrací (a jako výchozí uvádí "position"). Proto relevanci doplníme sami
+// a pozici v kategorii, která tu nedává smysl, vynecháme.
+function sorting(
+  fields:
+    | {
+        default?: string | null;
+        options?:
+          ({ label?: string | null; value?: string | null } | null)[] | null;
+      }
+    | null
+    | undefined,
+  isSearch: boolean,
+) {
+  const options = (fields?.options ?? [])
+    .filter(notNull)
+    .map((o) => ({ label: o.label ?? "", value: o.value ?? "" }));
+  if (!isSearch) {
+    return { sortOptions: options, defaultSort: fields?.default ?? "position" };
+  }
+  return {
+    sortOptions: [
+      { label: "Nejrelevantnější", value: "relevance" },
+      ...options.filter(
+        (o) => o.value !== "position" && o.value !== "relevance",
+      ),
+    ],
+    defaultSort: "relevance",
+  };
+}
+
+export async function getCategoryProducts(
+  categoryUid: string,
+  params: ListParams,
+  pageSize = 40,
+): Promise<ProductList> {
+  return getProducts({ categoryUid }, params, pageSize);
+}
+
+// Fulltextové hledání v Magentu (products(search: ...)); výchozí řazení je
+// podle relevance
+export async function searchProducts(
+  search: string,
+  params: ListParams,
+  pageSize = 40,
+): Promise<ProductList> {
+  return getProducts({ search }, params, pageSize);
+}
+
+// Našeptávač v hlavičce. Stejné výrazy se opakují, proto krátká cache.
+export async function getSearchSuggestions(
+  query: string,
+  limit = 6,
+): Promise<SearchSuggestions> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+
+  const search = query.trim();
+  if (search.length < SEARCH_MIN_LENGTH)
+    return { query: search, total: 0, products: [], categories: [] };
+
+  const { products, categories } = await magentoFetch(SearchSuggestionsQuery, {
+    search,
+    pageSize: limit,
+  });
+
+  return {
+    query: search,
+    total: products?.total_count ?? 0,
+    products: (products?.items ?? [])
       .filter(notNull)
-      .map((o) => ({ label: o.label ?? "", value: o.value ?? "" })),
-    defaultSort: products?.sort_fields?.default ?? "position",
+      .map(toProduct)
+      .map((p) => ({
+        uid: p.uid,
+        sku: p.sku,
+        name: p.name,
+        url_key: p.url_key,
+        image: p.small_image.url || undefined,
+        price: p.price_range.minimum_price.final_price,
+      })),
+    categories: (categories?.items ?? [])
+      .filter(notNull)
+      .filter((c) => c.include_in_menu !== 0 && c.url_key)
+      .sort((a, b) => (b.product_count ?? 0) - (a.product_count ?? 0))
+      .slice(0, 4)
+      .map((c) => ({ uid: c.uid, name: c.name ?? "", url_key: c.url_key! })),
   };
 }
 

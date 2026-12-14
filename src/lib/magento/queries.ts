@@ -88,12 +88,14 @@ export const CategoryByUrlKeyQuery = graphql(`
 
 export const ProductListQuery = graphql(`
   query ProductList(
+    $search: String
     $filter: ProductAttributeFilterInput!
     $sort: ProductAttributeSortInput
     $pageSize: Int = 40
     $currentPage: Int = 1
   ) {
     products(
+      search: $search
       filter: $filter
       sort: $sort
       pageSize: $pageSize
@@ -309,6 +311,42 @@ export const CmsPageMetaQuery = graphql(`
       meta_title
       meta_description
       meta_keywords
+    }
+  }
+`);
+
+// Našeptávač: pár produktů a kategorií podle hledaného výrazu
+export const SearchSuggestionsQuery = graphql(`
+  query SearchSuggestions($search: String!, $pageSize: Int!) {
+    products(search: $search, pageSize: $pageSize) {
+      total_count
+      items {
+        uid
+        sku
+        name
+        url_key
+        small_image {
+          url
+          label
+        }
+        price_range {
+          minimum_price {
+            final_price {
+              value
+              currency
+            }
+          }
+        }
+      }
+    }
+    categories(filters: { name: { match: $search } }) {
+      items {
+        uid
+        name
+        url_key
+        include_in_menu
+        product_count
+      }
     }
   }
 `);
