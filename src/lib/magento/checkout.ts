@@ -5,10 +5,7 @@
 
 import { cookies } from "next/headers";
 import { siteInfo } from "@/config/site";
-import type {
-  CartAddressInput,
-  CheckoutFieldsFragment,
-} from "@/gql/graphql";
+import type { CartAddressInput, CheckoutFieldsFragment } from "@/gql/graphql";
 import { clearCartId, toCart, userMessage, withCart } from "./cart-session";
 import {
   CheckoutQuery,

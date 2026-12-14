@@ -288,6 +288,7 @@ export const StoreConfigQuery = graphql(`
       locale
       secure_base_media_url
       cms_home_page
+      cms_no_route
       # logo
       header_logo_src
       logo_alt
@@ -347,6 +348,21 @@ export const SearchSuggestionsQuery = graphql(`
         include_in_menu
         product_count
       }
+    }
+  }
+`);
+
+export const CmsPageQuery = graphql(`
+  query CmsPage($identifier: String!) {
+    cmsPage(identifier: $identifier) {
+      identifier
+      url_key
+      title
+      content_heading
+      content
+      meta_title
+      meta_description
+      meta_keywords
     }
   }
 `);

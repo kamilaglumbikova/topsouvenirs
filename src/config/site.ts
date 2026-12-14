@@ -73,7 +73,10 @@ export const siteInfo = {
   checkoutCountries: ["CZ", "SK"],
   // Záložka "Doprava a platba" na detailu produktu
   shippingInfo: ["Doprava zdarma při nákupu nad 5 000 Kč."],
-  shippingLink: { label: "Všechny možnosti dopravy a platby", href: "/doprava" },
+  shippingLink: {
+    label: "Všechny možnosti dopravy a platby",
+    href: "/doprava",
+  },
   // Poznámka dole v levém menu kategorií
   sidebarNote: { title: "Doprava zdarma", text: "při nákupu nad 5 000 Kč" },
   perks,
@@ -98,7 +101,7 @@ export const siteInfo = {
         title: "O nás",
         links: [
           { label: "Katalogy", href: "/katalogy" },
-          { label: "Galerie", href: "/galerie" },
+          { label: "Galerie", href: "/fotogalerie" },
           { label: "Kontakt", href: "/kontakt" },
         ],
       },

@@ -1,11 +1,12 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { magentoFetch } from "./client";
+import { MagentoError, magentoFetch } from "./client";
 import {
   CategoryByUrlKeyQuery,
   CatalogPageQuery,
   CategoryCountsQuery,
   CmsPageMetaQuery,
+  CmsPageQuery,
   MenuCategoriesQuery,
   PopularCategoriesQuery,
   ProductByUrlKeyQuery,
@@ -21,6 +22,7 @@ import type {
   Category,
   CategoryDetail,
   CategoryTile,
+  CmsPage,
   Country,
   ListParams,
   MenuItem,
@@ -510,6 +512,36 @@ export async function getCmsPageMeta(identifier: string) {
 
   const { cmsPage } = await magentoFetch(CmsPageMetaQuery, { identifier });
   return cmsPage ?? null;
+}
+
+// CMS stránka z Magenta podle URL klíče (např. "jak-nakupovat").
+// Vypnutou nebo neexistující stránku Magento nevrátí → null (404).
+export async function getCmsPage(identifier: string): Promise<CmsPage | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("cms");
+
+  try {
+    const { cmsPage: p } = await magentoFetch(CmsPageQuery, { identifier });
+    if (!p) return null;
+    return {
+      identifier: p.identifier ?? identifier,
+      urlKey: p.url_key ?? identifier,
+      title: p.title ?? "",
+      heading: p.content_heading?.trim() || p.title || "",
+      // Prázdné odstavce (<p>&nbsp;</p>) se v Magentu používají jako mezery;
+      // odsazení řešíme styly, takže by dělaly zbytečně velké díry
+      content: (p.content ?? "").replace(/<p>(\s|&nbsp;|\u00a0)*<\/p>/g, ""),
+      meta: {
+        title: p.meta_title ?? undefined,
+        description: p.meta_description ?? undefined,
+        keywords: p.meta_keywords ?? undefined,
+      },
+    };
+  } catch (error) {
+    if (error instanceof MagentoError && error.notFound) return null;
+    throw error;
+  }
 }
 
 // Země pro adresní formulář v pokladně (seznam je v config/site.ts)

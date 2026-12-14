@@ -1,7 +1,23 @@
 import "server-only";
 import type { TypedDocumentString } from "@/gql/graphql";
 
-type GraphQLResponse<T> = { data?: T; errors?: { message: string }[] };
+type GraphQLError = { message: string; extensions?: { category?: string } };
+type GraphQLResponse<T> = { data?: T; errors?: GraphQLError[] };
+
+// Chyba z Magenta i s kategoriemi, aby šlo poznat např. "nenalezeno"
+export class MagentoError extends Error {
+  constructor(readonly errors: GraphQLError[]) {
+    super(errors.map((e) => e.message).join("; "));
+    this.name = "MagentoError";
+  }
+
+  // Magento hlásí neexistující entitu (CMS stránku apod.) jako chybu
+  get notFound() {
+    return this.errors.every(
+      (e) => e.extensions?.category === "graphql-no-such-entity",
+    );
+  }
+}
 
 export async function magentoFetch<TResult, TVariables>(
   query: TypedDocumentString<TResult, TVariables>,
@@ -26,7 +42,7 @@ export async function magentoFetch<TResult, TVariables>(
 
   const json = (await res.json()) as GraphQLResponse<TResult>;
   if (json.errors?.length) {
-    throw new Error(json.errors.map((e) => e.message).join("; "));
+    throw new MagentoError(json.errors);
   }
   return json.data as TResult;
 }

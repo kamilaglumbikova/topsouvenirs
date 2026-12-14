@@ -973,7 +973,7 @@ export type ProductByUrlKeyQuery = { products: { items: Array<
 export type StoreConfigQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type StoreConfigQuery = { storeConfig: { store_name: string | null, locale: string | null, secure_base_media_url: string | null, cms_home_page: string | null, header_logo_src: string | null, logo_alt: string | null, logo_width: number | null, logo_height: number | null, default_title: string | null, title_prefix: string | null, title_suffix: string | null, default_description: string | null, default_keywords: string | null, head_shortcut_icon: string | null } | null };
+export type StoreConfigQuery = { storeConfig: { store_name: string | null, locale: string | null, secure_base_media_url: string | null, cms_home_page: string | null, cms_no_route: string | null, header_logo_src: string | null, logo_alt: string | null, logo_width: number | null, logo_height: number | null, default_title: string | null, title_prefix: string | null, title_suffix: string | null, default_description: string | null, default_keywords: string | null, head_shortcut_icon: string | null } | null };
 
 export type CmsPageMetaQueryVariables = Exact<{
   identifier: string;
@@ -996,6 +996,13 @@ export type SearchSuggestionsQuery = { products: { total_count: number | null, i
       | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
       | { uid: string, sku: string | null, name: string | null, url_key: string | null, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { final_price: { value: number | null, currency: CurrencyEnum | null } } } }
      | null> | null } | null, categories: { items: Array<{ uid: string, name: string | null, url_key: string | null, include_in_menu: number | null, product_count: number | null } | null> | null } | null };
+
+export type CmsPageQueryVariables = Exact<{
+  identifier: string;
+}>;
+
+
+export type CmsPageQuery = { cmsPage: { identifier: string | null, url_key: string | null, title: string | null, content_heading: string | null, content: string | null, meta_title: string | null, meta_description: string | null, meta_keywords: string | null } | null };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -2176,6 +2183,7 @@ export const StoreConfigDocument = new TypedDocumentString(`
     locale
     secure_base_media_url
     cms_home_page
+    cms_no_route
     header_logo_src
     logo_alt
     logo_width
@@ -2233,3 +2241,17 @@ export const SearchSuggestionsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SearchSuggestionsQuery, SearchSuggestionsQueryVariables>;
+export const CmsPageDocument = new TypedDocumentString(`
+    query CmsPage($identifier: String!) {
+  cmsPage(identifier: $identifier) {
+    identifier
+    url_key
+    title
+    content_heading
+    content
+    meta_title
+    meta_description
+    meta_keywords
+  }
+}
+    `) as unknown as TypedDocumentString<CmsPageQuery, CmsPageQueryVariables>;

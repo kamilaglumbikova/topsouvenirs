@@ -146,3 +146,12 @@ export type CheckoutAddressInput = {
 };
 
 export type CheckoutResult = { checkout: Checkout | null; error?: string };
+
+export type CmsPage = {
+  identifier: string;
+  urlKey: string;
+  title: string;
+  heading: string; // nadpis stránky (content_heading, jinak title)
+  content: string; // HTML z Magenta
+  meta: { title?: string; description?: string; keywords?: string };
+};
