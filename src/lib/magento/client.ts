@@ -17,11 +17,24 @@ export class MagentoError extends Error {
       (e) => e.extensions?.category === "graphql-no-such-entity",
     );
   }
+
+  // Neplatný nebo vypršelý token zákazníka (podle místa kontroly Magento
+  // hlásí jednu nebo druhou kategorii)
+  get unauthorized() {
+    return this.errors.some((e) =>
+      ["graphql-authentication", "graphql-authorization"].includes(
+        e.extensions?.category ?? "",
+      ),
+    );
+  }
 }
 
 export async function magentoFetch<TResult, TVariables>(
   query: TypedDocumentString<TResult, TVariables>,
   variables?: TVariables,
+  // Měna, ve které má Magento vrátit ceny (jinak výchozí měna obchodu)
+  // token: přihlášený zákazník (Authorization: Bearer)
+  options?: { currency?: string; token?: string },
 ): Promise<TResult> {
   const url = process.env.MAGENTO_GRAPHQL_URL;
   if (!url) throw new Error("Chybí MAGENTO_GRAPHQL_URL v .env.local");
@@ -32,6 +45,8 @@ export async function magentoFetch<TResult, TVariables>(
   };
   if (process.env.MAGENTO_STORE_CODE)
     headers.Store = process.env.MAGENTO_STORE_CODE;
+  if (options?.currency) headers["Content-Currency"] = options.currency;
+  if (options?.token) headers.Authorization = `Bearer ${options.token}`;
 
   const res = await fetch(url, {
     method: "POST",

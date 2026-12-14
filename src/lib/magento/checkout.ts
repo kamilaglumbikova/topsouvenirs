@@ -6,15 +6,23 @@
 import { cookies } from "next/headers";
 import { siteInfo } from "@/config/site";
 import type { CartAddressInput, CheckoutFieldsFragment } from "@/gql/graphql";
-import { clearCartId, toCart, userMessage, withCart } from "./cart-session";
+import {
+  cartFetch,
+  clearCartId,
+  toCart,
+  userMessage,
+  withCart,
+} from "./cart-session";
 import {
   CheckoutQuery,
   PlaceOrderMutation,
   SetCheckoutAddressMutation,
+  SetCustomerCheckoutAddressMutation,
   SetPaymentMethodMutation,
   SetShippingMethodMutation,
 } from "./checkout-queries";
-import { magentoFetch } from "./client";
+import { getCustomerAddresses } from "./customer";
+import { getCustomerToken } from "./customer-session";
 import type {
   Address,
   Checkout,
@@ -45,7 +53,9 @@ function toAddress(a: MagentoAddress): Address {
   };
 }
 
-function toCheckout(c: CheckoutFieldsFragment): Checkout {
+function toCheckout(
+  c: CheckoutFieldsFragment,
+): Omit<Checkout, "isCustomer" | "suggestedShipping" | "suggestedBilling"> {
   const address = c.shipping_addresses[0];
   const shippingAddress = address ? toAddress(address) : undefined;
   const billingAddress = c.billing_address
@@ -92,7 +102,46 @@ function toCheckout(c: CheckoutFieldsFragment): Checkout {
   };
 }
 
-const toAddressInput = (a: Address): CartAddressInput => ({
+// Doplní údaje přihlášeného zákazníka. Adresy z adresáře načítáme, jen dokud
+// v košíku žádná adresa není (slouží k předvyplnění formuláře).
+async function withCustomerInfo(c: CheckoutFieldsFragment): Promise<Checkout> {
+  const checkout = toCheckout(c);
+  if (!(await getCustomerToken())) return { ...checkout, isCustomer: false };
+  if (checkout.shippingAddress) return { ...checkout, isCustomer: true };
+
+  const addresses = (await getCustomerAddresses()) ?? [];
+  const pick = (a?: (typeof addresses)[number]): Address | undefined =>
+    a && {
+      firstname: a.firstname,
+      lastname: a.lastname,
+      company: a.company,
+      vatId: a.vatId,
+      street: a.street,
+      city: a.city,
+      postcode: a.postcode,
+      countryCode: a.countryCode,
+      regionId: a.regionId,
+      telephone: a.telephone,
+    };
+  const shipping = pick(
+    addresses.find((a) => a.isDefaultShipping) ?? addresses[0],
+  );
+  const billing = pick(addresses.find((a) => a.isDefaultBilling));
+  return {
+    ...checkout,
+    isCustomer: true,
+    suggestedShipping: shipping,
+    suggestedBilling:
+      JSON.stringify(billing) === JSON.stringify(shipping)
+        ? undefined
+        : billing,
+  };
+}
+
+const toAddressInput = (
+  a: Address,
+  saveInAddressBook = false,
+): CartAddressInput => ({
   firstname: a.firstname.trim(),
   lastname: a.lastname.trim(),
   company: a.company.trim(),
@@ -103,7 +152,7 @@ const toAddressInput = (a: Address): CartAddressInput => ({
   country_code: a.countryCode,
   region_id: a.regionId,
   telephone: a.telephone.trim(),
-  save_in_address_book: false,
+  save_in_address_book: saveInAddressBook,
 });
 
 // Formulář hlídá prohlížeč, ale akci jde zavolat i mimo něj
@@ -119,10 +168,10 @@ function isValidAddress(a: Address) {
 
 export async function getCheckout(): Promise<Checkout | null> {
   const data = await withCart(
-    (cartId) => magentoFetch(CheckoutQuery, { cartId }),
+    (cartId) => cartFetch(CheckoutQuery, { cartId }),
     false,
   );
-  return data?.cart ? toCheckout(data.cart) : null;
+  return data?.cart ? withCustomerInfo(data.cart) : null;
 }
 
 export async function setCheckoutAddress({
@@ -131,26 +180,38 @@ export async function setCheckoutAddress({
   billing,
 }: CheckoutAddressInput): Promise<CheckoutResult> {
   try {
+    const isCustomer = !!(await getCustomerToken());
     if (
-      !email.trim() ||
+      (!isCustomer && !email.trim()) ||
       !isValidAddress(shipping) ||
       (billing && !isValidAddress(billing))
     ) {
       return { checkout: null, error: "Vyplňte prosím všechna povinná pole." };
     }
+    // Zákazníkovi bez adres v adresáři je tam rovnou uložíme
+    const save = isCustomer && !(await getCustomerAddresses())?.length;
     const data = await withCart(
       (cartId) =>
-        magentoFetch(SetCheckoutAddressMutation, {
-          cartId,
-          email: email.trim(),
-          shipping: toAddressInput(shipping),
-          billing: { address: toAddressInput(billing ?? shipping) },
-        }),
+        isCustomer
+          ? cartFetch(SetCustomerCheckoutAddressMutation, {
+              cartId,
+              shipping: toAddressInput(shipping, save),
+              // Stejná fakturační adresa by se do adresáře uložila podruhé
+              billing: {
+                address: toAddressInput(billing ?? shipping, save && !!billing),
+              },
+            })
+          : cartFetch(SetCheckoutAddressMutation, {
+              cartId,
+              email: email.trim(),
+              shipping: toAddressInput(shipping),
+              billing: { address: toAddressInput(billing ?? shipping) },
+            }),
       false,
     );
     const cart = data?.setBillingAddressOnCart?.cart;
     return cart
-      ? { checkout: toCheckout(cart) }
+      ? { checkout: await withCustomerInfo(cart) }
       : { checkout: null, error: CART_GONE };
   } catch (e) {
     return { checkout: null, error: userMessage(e) };
@@ -164,7 +225,7 @@ export async function setShippingMethod(
   try {
     const data = await withCart(
       (cartId) =>
-        magentoFetch(SetShippingMethodMutation, {
+        cartFetch(SetShippingMethodMutation, {
           cartId,
           carrierCode,
           methodCode,
@@ -173,7 +234,7 @@ export async function setShippingMethod(
     );
     const cart = data?.setShippingMethodsOnCart?.cart;
     return cart
-      ? { checkout: toCheckout(cart) }
+      ? { checkout: await withCustomerInfo(cart) }
       : { checkout: null, error: CART_GONE };
   } catch (e) {
     return { checkout: null, error: userMessage(e) };
@@ -186,12 +247,12 @@ export async function setPaymentMethod(code: string): Promise<CheckoutResult> {
       return { checkout: null, error: "Tento způsob platby nepodporujeme." };
     }
     const data = await withCart(
-      (cartId) => magentoFetch(SetPaymentMethodMutation, { cartId, code }),
+      (cartId) => cartFetch(SetPaymentMethodMutation, { cartId, code }),
       false,
     );
     const cart = data?.setPaymentMethodOnCart?.cart;
     return cart
-      ? { checkout: toCheckout(cart) }
+      ? { checkout: await withCustomerInfo(cart) }
       : { checkout: null, error: CART_GONE };
   } catch (e) {
     return { checkout: null, error: userMessage(e) };
@@ -202,7 +263,7 @@ export async function setPaymentMethod(code: string): Promise<CheckoutResult> {
 export async function placeOrder(): Promise<{ error?: string }> {
   try {
     const data = await withCart(
-      (cartId) => magentoFetch(PlaceOrderMutation, { cartId }),
+      (cartId) => cartFetch(PlaceOrderMutation, { cartId }),
       false,
     );
     const result = data?.placeOrder;

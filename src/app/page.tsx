@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   getBanners,
   getPopularCategories,
   getRandomProducts,
-  getTopProducts,
   getCmsPageMeta,
   getStoreConfig,
 } from "@/lib/magento";
@@ -31,14 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [{ hero }, products, popularCategories, newProducts] =
-    await Promise.all([
-      getBanners(),
-      getTopProducts(),
-      getPopularCategories(),
-      // Zatím náhodný výběr: Magento neumí řadit podle data přidání
-      getRandomProducts(10),
-    ]);
+  const [{ hero }, popularCategories] = await Promise.all([
+    getBanners(),
+    getPopularCategories(),
+  ]);
   const container = cn(menuLayout === "top" && "mx-auto max-w-7xl px-4");
 
   return (
@@ -53,17 +49,42 @@ export default async function Home() {
 
       <SouvenirTopics className={container} />
 
-      <CarouselProducts
-        title="Novinky"
-        products={newProducts}
-        className={container}
-      />
+      {/* Ceny jsou ve zvolené měně (cookie), proto se produkty načítají až
+          při požadavku; zbytek homepage zůstává předgenerovaný */}
+      <Suspense fallback={<CarouselSkeleton className={container} />}>
+        <NewProducts className={container} />
+      </Suspense>
 
-      {/* <CarouselProducts
-        title="Top produkty"
-        products={products}
-        className={container}
-      /> */}
+      {/* Top produkty: getTopProducts() + <CarouselProducts title="Top produkty" />,
+          také uvnitř <Suspense> */}
     </div>
+  );
+}
+
+async function NewProducts({ className }: { className?: string }) {
+  // Zatím náhodný výběr: Magento neumí řadit podle data přidání
+  const products = await getRandomProducts(10);
+  return (
+    <CarouselProducts
+      title="Novinky"
+      products={products}
+      className={className}
+    />
+  );
+}
+
+function CarouselSkeleton({ className }: { className?: string }) {
+  return (
+    <section className={cn("animate-pulse", className)}>
+      <div className="mb-4 h-8 w-40 rounded-lg bg-muted" />
+      <div className="flex gap-4 overflow-hidden">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div
+            key={i}
+            className="aspect-[4/5] w-[210px] shrink-0 rounded-2xl bg-muted"
+          />
+        ))}
+      </div>
+    </section>
   );
 }

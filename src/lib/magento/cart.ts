@@ -4,21 +4,20 @@
 // (httpOnly cookie) zůstávají skryté před prohlížečem.
 // Klient je volá přes TanStack Query (src/hooks/use-cart.ts).
 
-import { magentoFetch } from "./client";
 import {
   AddToCartMutation,
   CartQuery,
   RemoveCartItemMutation,
   UpdateCartItemMutation,
 } from "./cart-queries";
-import { toCart, userMessage, withCart } from "./cart-session";
+import { cartFetch, toCart, userMessage, withCart } from "./cart-session";
 import type { Cart, CartResult } from "./types";
 
 // ---- Akce, které volá klient ----
 
 export async function getCart(): Promise<Cart | null> {
   const data = await withCart(
-    (cartId) => magentoFetch(CartQuery, { cartId }),
+    (cartId) => cartFetch(CartQuery, { cartId }),
     false,
   );
   return data?.cart ? toCart(data.cart) : null;
@@ -30,7 +29,7 @@ export async function addToCart(
 ): Promise<CartResult> {
   try {
     const data = await withCart(
-      (cartId) => magentoFetch(AddToCartMutation, { cartId, sku, quantity }),
+      (cartId) => cartFetch(AddToCartMutation, { cartId, sku, quantity }),
       true,
     );
     const result = data?.addProductsToCart;
@@ -47,8 +46,7 @@ export async function updateCartItem(
 ): Promise<CartResult> {
   try {
     const data = await withCart(
-      (cartId) =>
-        magentoFetch(UpdateCartItemMutation, { cartId, uid, quantity }),
+      (cartId) => cartFetch(UpdateCartItemMutation, { cartId, uid, quantity }),
       false,
     );
     const cart = data?.updateCartItems?.cart;
@@ -61,7 +59,7 @@ export async function updateCartItem(
 export async function removeCartItem(uid: string): Promise<CartResult> {
   try {
     const data = await withCart(
-      (cartId) => magentoFetch(RemoveCartItemMutation, { cartId, uid }),
+      (cartId) => cartFetch(RemoveCartItemMutation, { cartId, uid }),
       false,
     );
     const cart = data?.removeItemFromCart?.cart;

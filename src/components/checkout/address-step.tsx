@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import {
@@ -21,7 +22,13 @@ export function AddressForm({
   onSaved: () => void;
 }) {
   const save = useSetCheckoutAddress();
-  const [otherBilling, setOtherBilling] = useState(!!checkout.billingAddress);
+  // Přihlášený zákazník: když v košíku ještě adresa není, nabídneme tu z účtu
+  const shippingDefault =
+    checkout.shippingAddress ?? checkout.suggestedShipping;
+  const billingDefault = checkout.shippingAddress
+    ? checkout.billingAddress
+    : checkout.suggestedBilling;
+  const [otherBilling, setOtherBilling] = useState(!!billingDefault);
 
   return (
     <form
@@ -39,18 +46,33 @@ export function AddressForm({
         );
       }}
     >
+      {!checkout.isCustomer && (
+        <p className="rounded-[10px] bg-soft px-3.5 py-2.5 text-sm">
+          Máte účet?{" "}
+          <Link
+            href="/account/login?next=/checkout"
+            className="font-semibold text-brand underline-offset-2 hover:underline"
+          >
+            Přihlaste se
+          </Link>{" "}
+          a adresu vyplníme za vás.
+        </p>
+      )}
       <Field
         label="E-mail"
         name="email"
         type="email"
         autoComplete="email"
         required
+        // E-mail přihlášeného zákazníka je ten z účtu
+        readOnly={checkout.isCustomer}
         defaultValue={checkout.email}
+        className={checkout.isCustomer ? "[&_input]:bg-soft" : undefined}
       />
       <AddressFields
         section="shipping"
         countries={countries}
-        defaultValue={checkout.shippingAddress}
+        defaultValue={shippingDefault}
       />
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <input
@@ -69,7 +91,7 @@ export function AddressForm({
           <AddressFields
             section="billing"
             countries={countries}
-            defaultValue={checkout.billingAddress}
+            defaultValue={billingDefault}
           />
         </fieldset>
       )}

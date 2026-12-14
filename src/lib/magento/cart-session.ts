@@ -4,7 +4,11 @@ import "server-only";
 // z takového souboru by se každý export stal veřejně volatelnou akcí.
 
 import { cookies } from "next/headers";
-import { magentoFetch } from "./client";
+import { MagentoError, magentoFetch } from "./client";
+import { getCurrency } from "./currency";
+import { clearCustomerToken, getCustomerToken } from "./customer-session";
+import { CustomerCartQuery, MergeCartsMutation } from "./customer-queries";
+import type { TypedDocumentString } from "@/gql/graphql";
 import { CreateGuestCartMutation } from "./cart-queries";
 import type { CartFieldsFragment } from "@/gql/graphql";
 import type { Cart } from "./types";
@@ -29,18 +33,66 @@ export async function clearCartId() {
   (await cookies()).delete(COOKIE);
 }
 
+// Požadavky na košík a pokladnu: Magento vrátí ceny a součty ve zvolené měně
+// (košík si měnu přepočítá při každém načtení). Přihlášenému zákazníkovi
+// posíláme token, jeho košík jinak Magento nevydá.
+export async function cartFetch<TResult, TVariables>(
+  query: TypedDocumentString<TResult, TVariables>,
+  variables?: TVariables,
+) {
+  const currency = await getCurrency();
+  const token = await getCustomerToken();
+  try {
+    return await magentoFetch(query, variables, { currency, token });
+  } catch (e) {
+    // Token vypršel: odhlásíme a zkusíme to jako host. Zákaznický košík pak
+    // Magento hostovi nevydá → withCart založí nový (ten původní zůstane
+    // zákazníkovi v Magentu na příští přihlášení).
+    if (!token || !(e instanceof MagentoError) || !e.unauthorized) throw e;
+    await clearCustomerToken();
+    return magentoFetch(query, variables, { currency });
+  }
+}
+
 async function createCart() {
-  const { createGuestCart } = await magentoFetch(CreateGuestCartMutation);
-  const id = createGuestCart?.cart?.id;
+  const id = (await getCustomerToken())
+    ? (await cartFetch(CustomerCartQuery)).customerCart.id
+    : (await cartFetch(CreateGuestCartMutation)).createGuestCart?.cart?.id;
   if (!id) throw new Error("Magento nevytvořilo košík");
   await setCartId(id);
   return id;
 }
 
-// Magento hlásí neplatný/objednaný košík touto chybou → založíme nový
+// Po přihlášení: zboží z košíku hosta přesune do košíku zákazníka a dál se
+// pracuje s ním (Magento ho má u účtu, takže ho zákazník uvidí i jinde)
+export async function adoptCustomerCart(token: string) {
+  const currency = await getCurrency();
+  const { customerCart } = await magentoFetch(CustomerCartQuery, undefined, {
+    currency,
+    token,
+  });
+  const guestId = await getCartId();
+  if (guestId && guestId !== customerCart.id) {
+    try {
+      await magentoFetch(
+        MergeCartsMutation,
+        { source: guestId, destination: customerCart.id },
+        { currency, token },
+      );
+    } catch (e) {
+      // Prázdný nebo už objednaný košík hosta nevadí, přihlášení pokračuje
+      console.warn("Sloučení košíků:", e);
+    }
+  }
+  await setCartId(customerCart.id);
+}
+
+// Magento hlásí neplatný/objednaný/cizí košík těmito chybami → založíme nový
 const isCartGone = (e: unknown) =>
   e instanceof Error &&
-  /could not find a cart|isn't active|not active/i.test(e.message);
+  /could not find a cart|isn't active|not active|cannot perform operations on cart/i.test(
+    e.message,
+  );
 
 // Spustí operaci nad košíkem. Když košík neexistuje nebo vypršel, založí nový a zkusí to znovu.
 export async function withCart<T>(

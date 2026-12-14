@@ -22,8 +22,13 @@ const shippingId = (m?: ShippingMethod) =>
   m && `${m.carrierCode}/${m.methodCode}`;
 
 export function CheckoutView({ countries }: { countries: Country[] }) {
-  const { data: checkout, isPending, isError, isFetching, refetch } =
-    useCheckout();
+  const {
+    data: checkout,
+    isPending,
+    isError,
+    isFetching,
+    refetch,
+  } = useCheckout();
   const setShipping = useSetShippingMethod();
   const setPayment = useSetPaymentMethod();
   const order = usePlaceOrder();

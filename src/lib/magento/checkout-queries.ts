@@ -100,6 +100,31 @@ export const SetCheckoutAddressMutation = graphql(`
   }
 `);
 
+// Totéž pro přihlášeného zákazníka: e-mail má košík z účtu
+// (setGuestEmailOnCart by Magento přihlášenému odmítlo)
+export const SetCustomerCheckoutAddressMutation = graphql(`
+  mutation SetCustomerCheckoutAddress(
+    $cartId: String!
+    $shipping: CartAddressInput!
+    $billing: BillingAddressInput!
+  ) {
+    setShippingAddressesOnCart(
+      input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }
+    ) {
+      cart {
+        id
+      }
+    }
+    setBillingAddressOnCart(
+      input: { cart_id: $cartId, billing_address: $billing }
+    ) {
+      cart {
+        ...CheckoutFields
+      }
+    }
+  }
+`);
+
 export const SetShippingMethodMutation = graphql(`
   mutation SetShippingMethod(
     $cartId: String!

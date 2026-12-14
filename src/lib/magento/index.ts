@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { MagentoError, magentoFetch } from "./client";
+import { getCurrency, getExchangeRate } from "./currency";
+import type { Currency } from "@/lib/currency";
 import {
   CategoryByUrlKeyQuery,
   CatalogPageQuery,
@@ -153,10 +155,15 @@ export async function getCategory(
 
 // Převod parametrů z URL na Magento filtr.
 // price "10_20" → { from: "10", to: "20" }, ostatní atributy → { in: [...] }
+// Rozsahy cen Magento nabízí ve zvolené měně, ale filtr čte v základní měně
+// obchodu, proto je přepočteme zpět kurzem `rate`.
 function toMagentoFilter(
   categoryUid: string | undefined,
   filters: ListParams["filters"],
+  rate: number,
 ) {
+  const toBase = (v: string) =>
+    String(Math.round((Number(v) / rate) * 100) / 100);
   const filter: Record<string, unknown> = categoryUid
     ? { category_uid: { eq: categoryUid } }
     : {};
@@ -164,7 +171,10 @@ function toMagentoFilter(
     if (!values.length) continue;
     if (code === "price") {
       const [from, to] = values[0].split("_");
-      filter.price = { ...(from && { from }), ...(to && { to }) };
+      filter.price = {
+        ...(from && { from: toBase(from) }),
+        ...(to && { to: toBase(to) }),
+      };
     } else {
       filter[code] = { in: values };
     }
@@ -173,11 +183,13 @@ function toMagentoFilter(
   return filter as ProductAttributeFilterInput;
 }
 
-// Společný výpis produktů pro kategorii i vyhledávání
+// Společný výpis produktů pro kategorii i vyhledávání.
+// Měna je parametr, aby byla součástí klíče cache (každá měna má vlastní záznam).
 async function getProducts(
   scope: { categoryUid?: string; search?: string },
   params: ListParams,
   pageSize: number,
+  currency: Currency,
 ): Promise<ProductList> {
   "use cache";
   cacheLife("minutes");
@@ -189,13 +201,18 @@ async function getProducts(
       } as ProductAttributeSortInput)
     : undefined;
 
-  const { products } = await magentoFetch(ProductListQuery, {
-    search: scope.search,
-    filter: toMagentoFilter(scope.categoryUid, params.filters),
-    sort,
-    pageSize,
-    currentPage: params.page,
-  });
+  const rate = await getExchangeRate(currency);
+  const { products } = await magentoFetch(
+    ProductListQuery,
+    {
+      search: scope.search,
+      filter: toMagentoFilter(scope.categoryUid, params.filters, rate),
+      sort,
+      pageSize,
+      currentPage: params.page,
+    },
+    { currency },
+  );
 
   return {
     items: (products?.items ?? []).filter(notNull).map(toProduct),
@@ -256,7 +273,7 @@ export async function getCategoryProducts(
   params: ListParams,
   pageSize = 40,
 ): Promise<ProductList> {
-  return getProducts({ categoryUid }, params, pageSize);
+  return getProducts({ categoryUid }, params, pageSize, await getCurrency());
 }
 
 // Fulltextové hledání v Magentu (products(search: ...)); výchozí řazení je
@@ -266,13 +283,21 @@ export async function searchProducts(
   params: ListParams,
   pageSize = 40,
 ): Promise<ProductList> {
-  return getProducts({ search }, params, pageSize);
+  return getProducts({ search }, params, pageSize, await getCurrency());
 }
 
 // Našeptávač v hlavičce. Stejné výrazy se opakují, proto krátká cache.
 export async function getSearchSuggestions(
   query: string,
   limit = 6,
+): Promise<SearchSuggestions> {
+  return loadSearchSuggestions(query, limit, await getCurrency());
+}
+
+async function loadSearchSuggestions(
+  query: string,
+  limit: number,
+  currency: Currency,
 ): Promise<SearchSuggestions> {
   "use cache";
   cacheLife("minutes");
@@ -282,10 +307,11 @@ export async function getSearchSuggestions(
   if (search.length < SEARCH_MIN_LENGTH)
     return { query: search, total: 0, products: [], categories: [] };
 
-  const { products, categories } = await magentoFetch(SearchSuggestionsQuery, {
-    search,
-    pageSize: limit,
-  });
+  const { products, categories } = await magentoFetch(
+    SearchSuggestionsQuery,
+    { search, pageSize: limit },
+    { currency },
+  );
 
   return {
     query: search,
@@ -328,11 +354,22 @@ export async function getProductsByCategory(
 export async function getProduct(
   urlKey: string,
 ): Promise<ProductDetail | null> {
+  return loadProduct(urlKey, await getCurrency());
+}
+
+async function loadProduct(
+  urlKey: string,
+  currency: Currency,
+): Promise<ProductDetail | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("products");
 
-  const data = await magentoFetch(ProductByUrlKeyQuery, { urlKey });
+  const data = await magentoFetch(
+    ProductByUrlKeyQuery,
+    { urlKey },
+    { currency },
+  );
   const p = data.products?.items?.[0];
   if (!p) return null;
 
@@ -398,6 +435,12 @@ export async function getTopProducts(limit = 15): Promise<Product[]> {
 // Náhodné produkty z celého katalogu (zatím místo "Novinek": Magento neumí
 // řadit podle data přidání). Výběr se drží v cache hodinu, pak se vylosuje nový.
 export async function getRandomProducts(limit = 10): Promise<Product[]> {
+  const picks = await pickRandomCatalogPages(limit);
+  return loadCatalogPages(picks, await getCurrency());
+}
+
+// Losování je zvlášť (bez měny), aby obě měny ukazovaly stejné produkty
+async function pickRandomCatalogPages(limit: number): Promise<number[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("products");
@@ -407,16 +450,29 @@ export async function getRandomProducts(limit = 10): Promise<Product[]> {
     currentPage: 1,
   });
   const total = first.products?.total_count ?? 0;
-  if (!total) return [];
 
   // Náhodná různá pořadí v katalogu; každé načteme jako stránku o 1 produktu
   const picks = new Set<number>();
   while (picks.size < Math.min(limit, total))
     picks.add(Math.floor(Math.random() * total) + 1);
+  return [...picks];
+}
+
+async function loadCatalogPages(
+  picks: number[],
+  currency: Currency,
+): Promise<Product[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
 
   const pages = await Promise.all(
-    [...picks].map((page) =>
-      magentoFetch(CatalogPageQuery, { pageSize: 1, currentPage: page }),
+    picks.map((page) =>
+      magentoFetch(
+        CatalogPageQuery,
+        { pageSize: 1, currentPage: page },
+        { currency },
+      ),
     ),
   );
   return pages

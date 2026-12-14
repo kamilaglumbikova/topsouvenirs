@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Phone } from "lucide-react";
 import { getProduct, getSimilarProducts } from "@/lib/magento";
+import { getCurrency, getExchangeRate } from "@/lib/magento/currency";
 import type { ProductDetail } from "@/lib/magento/types";
 import { pick, toDescription } from "@/lib/seo";
 import { formatPrice } from "@/lib/format";
@@ -51,7 +52,11 @@ async function ProductContent({ params }: PageProps<"/product/[slug]">) {
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  const similar = await getSimilarProducts(product);
+  const currency = await getCurrency();
+  const [similar, rate] = await Promise.all([
+    getSimilarProducts(product),
+    getExchangeRate(currency),
+  ]);
   const price = product.price_range.minimum_price.final_price;
   const categoryHref =
     product.category && `/category/${product.category.url_key}`;
@@ -89,7 +94,11 @@ async function ProductContent({ params }: PageProps<"/product/[slug]">) {
           },
         ]
       : []),
-    { value: "parametry", label: "Parametry", content: <Params items={specs} /> },
+    {
+      value: "parametry",
+      label: "Parametry",
+      content: <Params items={specs} />,
+    },
     {
       value: "doprava",
       label: "Doprava a platba",
@@ -152,7 +161,10 @@ async function ProductContent({ params }: PageProps<"/product/[slug]">) {
               disabled={product.inStock === false}
               size="lg"
             />
-            <FreeShippingMeter />
+            <FreeShippingMeter
+              limit={siteInfo.freeShippingFrom * rate}
+              currency={currency}
+            />
           </div>
 
           <div className="flex items-center gap-3 rounded-[14px] bg-soft px-3.5 py-3 text-sm text-subtle">
@@ -183,7 +195,9 @@ async function ProductContent({ params }: PageProps<"/product/[slug]">) {
         title="Ze stejné série"
         products={similar}
         link={
-          categoryHref ? { label: "Celá kategorie", href: categoryHref } : undefined
+          categoryHref
+            ? { label: "Celá kategorie", href: categoryHref }
+            : undefined
         }
         className="mt-12"
       />

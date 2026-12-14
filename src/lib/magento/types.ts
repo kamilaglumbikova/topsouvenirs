@@ -137,6 +137,10 @@ export type Checkout = {
   selectedShipping?: ShippingMethod;
   paymentMethods: PaymentMethod[];
   selectedPayment?: string;
+  // Přihlášený zákazník: e-mail je z účtu a adresy jde předvyplnit z adresáře
+  isCustomer: boolean;
+  suggestedShipping?: Address;
+  suggestedBilling?: Address;
 };
 
 export type CheckoutAddressInput = {
@@ -155,3 +159,28 @@ export type CmsPage = {
   content: string; // HTML z Magenta
   meta: { title?: string; description?: string; keywords?: string };
 };
+
+export type CustomerAddress = Address & {
+  id: number;
+  isDefaultShipping: boolean;
+  isDefaultBilling: boolean;
+};
+
+export type CustomerOrder = {
+  number: string;
+  date: string; // "2026-12-14 10:30:00" (čas obchodu)
+  status: string;
+  total: { value: number; currency: string };
+};
+
+export type Customer = {
+  firstname: string;
+  lastname: string;
+  email: string;
+  addresses: CustomerAddress[];
+  orders: CustomerOrder[];
+  ordersTotal: number;
+};
+
+// Výsledek formulářů účtu (useActionState)
+export type FormState = { error?: string; done?: boolean };

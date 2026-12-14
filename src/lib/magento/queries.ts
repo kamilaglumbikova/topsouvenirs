@@ -366,3 +366,16 @@ export const CmsPageQuery = graphql(`
     }
   }
 `);
+
+// Kurzy ze základní měny obchodu (pro přepočet částek z konfigurace)
+export const ExchangeRatesQuery = graphql(`
+  query ExchangeRates {
+    currency {
+      base_currency_code
+      exchange_rates {
+        currency_to
+        rate
+      }
+    }
+  }
+`);

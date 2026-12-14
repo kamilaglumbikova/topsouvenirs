@@ -2,12 +2,17 @@
 
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/format";
-import { siteInfo } from "@/config/site";
 
-// "Do dopravy zdarma zbývá 1 900 Kč" + ukazatel podle obsahu košíku
-export function FreeShippingMeter() {
+// "Do dopravy zdarma zbývá 1 900 Kč" + ukazatel podle obsahu košíku.
+// Hranici posílá server už přepočtenou do zvolené měny.
+export function FreeShippingMeter({
+  limit,
+  currency,
+}: {
+  limit: number;
+  currency: string;
+}) {
   const { data: cart } = useCart();
-  const limit = siteInfo.freeShippingFrom;
   const subtotal = cart?.subtotal.value ?? 0;
   const left = Math.max(0, limit - subtotal);
   const percent = Math.min(100, (subtotal / limit) * 100);
@@ -18,7 +23,7 @@ export function FreeShippingMeter() {
         <>
           Do dopravy zdarma zbývá{" "}
           <b className="font-semibold text-foreground">
-            {formatPrice(left, cart?.subtotal.currency)}
+            {formatPrice(left, currency)}
           </b>
         </>
       ) : (

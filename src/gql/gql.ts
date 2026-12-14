@@ -24,10 +24,21 @@ type Documents = {
     "\n  fragment CheckoutFields on Cart {\n    ...CartFields\n    email\n    shipping_addresses {\n      firstname\n      lastname\n      company\n      vat_id\n      street\n      city\n      postcode\n      telephone\n      country {\n        code\n      }\n      region {\n        region_id\n      }\n      available_shipping_methods {\n        carrier_code\n        carrier_title\n        method_code\n        method_title\n        available\n        price_incl_tax {\n          value\n          currency\n        }\n      }\n      selected_shipping_method {\n        carrier_code\n        method_code\n      }\n    }\n    billing_address {\n      firstname\n      lastname\n      company\n      vat_id\n      street\n      city\n      postcode\n      telephone\n      country {\n        code\n      }\n      region {\n        region_id\n      }\n    }\n    available_payment_methods {\n      code\n      title\n    }\n    selected_payment_method {\n      code\n    }\n  }\n": typeof types.CheckoutFieldsFragmentDoc,
     "\n  query Checkout($cartId: String!) {\n    cart(cart_id: $cartId) {\n      ...CheckoutFields\n    }\n  }\n": typeof types.CheckoutDocument,
     "\n  mutation SetCheckoutAddress(\n    $cartId: String!\n    $email: String!\n    $shipping: CartAddressInput!\n    $billing: BillingAddressInput!\n  ) {\n    setGuestEmailOnCart(input: { cart_id: $cartId, email: $email }) {\n      cart {\n        id\n      }\n    }\n    setShippingAddressesOnCart(\n      input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }\n    ) {\n      cart {\n        id\n      }\n    }\n    setBillingAddressOnCart(\n      input: { cart_id: $cartId, billing_address: $billing }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": typeof types.SetCheckoutAddressDocument,
+    "\n  mutation SetCustomerCheckoutAddress(\n    $cartId: String!\n    $shipping: CartAddressInput!\n    $billing: BillingAddressInput!\n  ) {\n    setShippingAddressesOnCart(\n      input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }\n    ) {\n      cart {\n        id\n      }\n    }\n    setBillingAddressOnCart(\n      input: { cart_id: $cartId, billing_address: $billing }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": typeof types.SetCustomerCheckoutAddressDocument,
     "\n  mutation SetShippingMethod(\n    $cartId: String!\n    $carrierCode: String!\n    $methodCode: String!\n  ) {\n    setShippingMethodsOnCart(\n      input: {\n        cart_id: $cartId\n        shipping_methods: [\n          { carrier_code: $carrierCode, method_code: $methodCode }\n        ]\n      }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": typeof types.SetShippingMethodDocument,
     "\n  mutation SetPaymentMethod($cartId: String!, $code: String!) {\n    setPaymentMethodOnCart(\n      input: { cart_id: $cartId, payment_method: { code: $code } }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": typeof types.SetPaymentMethodDocument,
     "\n  mutation PlaceOrder($cartId: String!) {\n    placeOrder(input: { cart_id: $cartId }) {\n      orderV2 {\n        number\n      }\n      errors {\n        code\n        message\n      }\n    }\n  }\n": typeof types.PlaceOrderDocument,
     "\n  query CheckoutCountry($code: String!) {\n    country(id: $code) {\n      full_name_locale\n      available_regions {\n        id\n        name\n      }\n    }\n    storeConfig {\n      countries_with_required_region\n    }\n  }\n": typeof types.CheckoutCountryDocument,
+    "\n  mutation GenerateCustomerToken($email: String!, $password: String!) {\n    generateCustomerToken(email: $email, password: $password) {\n      token\n    }\n  }\n": typeof types.GenerateCustomerTokenDocument,
+    "\n  mutation RevokeCustomerToken {\n    revokeCustomerToken {\n      result\n    }\n  }\n": typeof types.RevokeCustomerTokenDocument,
+    "\n  mutation CreateCustomer($input: CustomerCreateInput!) {\n    createCustomerV2(input: $input) {\n      customer {\n        email\n      }\n    }\n  }\n": typeof types.CreateCustomerDocument,
+    "\n  mutation RequestPasswordReset($email: String!) {\n    requestPasswordResetEmail(email: $email)\n  }\n": typeof types.RequestPasswordResetDocument,
+    "\n  mutation ResetPassword(\n    $email: String!\n    $token: String!\n    $newPassword: String!\n  ) {\n    resetPassword(\n      email: $email\n      resetPasswordToken: $token\n      newPassword: $newPassword\n    )\n  }\n": typeof types.ResetPasswordDocument,
+    "\n  fragment CustomerAddressFields on CustomerAddress {\n    id\n    default_shipping\n    default_billing\n    firstname\n    lastname\n    company\n    vat_id\n    street\n    city\n    postcode\n    telephone\n    country_code\n    region {\n      region_id\n    }\n  }\n": typeof types.CustomerAddressFieldsFragmentDoc,
+    "\n  query CustomerAccount($ordersPageSize: Int!) {\n    customer {\n      firstname\n      lastname\n      email\n      addresses {\n        ...CustomerAddressFields\n      }\n      orders(\n        pageSize: $ordersPageSize\n        sort: { sort_field: CREATED_AT, sort_direction: DESC }\n      ) {\n        total_count\n        items {\n          number\n          order_date\n          status\n          total {\n            grand_total {\n              value\n              currency\n            }\n          }\n        }\n      }\n    }\n  }\n": typeof types.CustomerAccountDocument,
+    "\n  query CustomerAddresses {\n    customer {\n      email\n      addresses {\n        ...CustomerAddressFields\n      }\n    }\n  }\n": typeof types.CustomerAddressesDocument,
+    "\n  query CustomerCart {\n    customerCart {\n      id\n    }\n  }\n": typeof types.CustomerCartDocument,
+    "\n  mutation MergeCarts($source: String!, $destination: String!) {\n    mergeCarts(source_cart_id: $source, destination_cart_id: $destination) {\n      id\n    }\n  }\n": typeof types.MergeCartsDocument,
     "\n  query MenuCategories {\n    categories {\n      items {\n        uid\n        children {\n          uid\n          name\n          url_key\n          include_in_menu\n          position\n          children {\n            uid\n            name\n            url_key\n            include_in_menu\n            position\n          }\n        }\n      }\n    }\n  }\n": typeof types.MenuCategoriesDocument,
     "\n  query CategoryCounts {\n    categories {\n      items {\n        children {\n          url_key\n          include_in_menu\n          product_count\n        }\n      }\n    }\n  }\n": typeof types.CategoryCountsDocument,
     "\n  query PopularCategories($urlKeys: [String]) {\n    categories(filters: { url_key: { in: $urlKeys } }) {\n      items {\n        uid\n        name\n        url_key\n        image\n        product_count\n        products(pageSize: 1, sort: { position: ASC }) {\n          items {\n            small_image {\n              url\n              label\n            }\n          }\n        }\n      }\n    }\n  }\n": typeof types.PopularCategoriesDocument,
@@ -40,6 +51,7 @@ type Documents = {
     "\n  query CmsPageMeta($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      title\n      meta_title\n      meta_description\n      meta_keywords\n    }\n  }\n": typeof types.CmsPageMetaDocument,
     "\n  query SearchSuggestions($search: String!, $pageSize: Int!) {\n    products(search: $search, pageSize: $pageSize) {\n      total_count\n      items {\n        uid\n        sku\n        name\n        url_key\n        small_image {\n          url\n          label\n        }\n        price_range {\n          minimum_price {\n            final_price {\n              value\n              currency\n            }\n          }\n        }\n      }\n    }\n    categories(filters: { name: { match: $search } }) {\n      items {\n        uid\n        name\n        url_key\n        include_in_menu\n        product_count\n      }\n    }\n  }\n": typeof types.SearchSuggestionsDocument,
     "\n  query CmsPage($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      identifier\n      url_key\n      title\n      content_heading\n      content\n      meta_title\n      meta_description\n      meta_keywords\n    }\n  }\n": typeof types.CmsPageDocument,
+    "\n  query ExchangeRates {\n    currency {\n      base_currency_code\n      exchange_rates {\n        currency_to\n        rate\n      }\n    }\n  }\n": typeof types.ExchangeRatesDocument,
 };
 const documents: Documents = {
     "\n  fragment CartFields on Cart {\n    id\n    total_quantity\n    itemsV2(pageSize: 100) {\n      items {\n        uid\n        quantity\n        product {\n          sku\n          name\n          url_key\n          min_sale_qty\n          small_image {\n            url\n            label\n          }\n        }\n        prices {\n          price {\n            value\n            currency\n          }\n          row_total {\n            value\n            currency\n          }\n        }\n      }\n    }\n    shipping_addresses {\n      selected_shipping_method {\n        price_incl_tax {\n          value\n          currency\n        }\n      }\n    }\n    prices {\n      subtotal_including_tax {\n        value\n        currency\n      }\n      grand_total {\n        value\n        currency\n      }\n    }\n  }\n": types.CartFieldsFragmentDoc,
@@ -51,10 +63,21 @@ const documents: Documents = {
     "\n  fragment CheckoutFields on Cart {\n    ...CartFields\n    email\n    shipping_addresses {\n      firstname\n      lastname\n      company\n      vat_id\n      street\n      city\n      postcode\n      telephone\n      country {\n        code\n      }\n      region {\n        region_id\n      }\n      available_shipping_methods {\n        carrier_code\n        carrier_title\n        method_code\n        method_title\n        available\n        price_incl_tax {\n          value\n          currency\n        }\n      }\n      selected_shipping_method {\n        carrier_code\n        method_code\n      }\n    }\n    billing_address {\n      firstname\n      lastname\n      company\n      vat_id\n      street\n      city\n      postcode\n      telephone\n      country {\n        code\n      }\n      region {\n        region_id\n      }\n    }\n    available_payment_methods {\n      code\n      title\n    }\n    selected_payment_method {\n      code\n    }\n  }\n": types.CheckoutFieldsFragmentDoc,
     "\n  query Checkout($cartId: String!) {\n    cart(cart_id: $cartId) {\n      ...CheckoutFields\n    }\n  }\n": types.CheckoutDocument,
     "\n  mutation SetCheckoutAddress(\n    $cartId: String!\n    $email: String!\n    $shipping: CartAddressInput!\n    $billing: BillingAddressInput!\n  ) {\n    setGuestEmailOnCart(input: { cart_id: $cartId, email: $email }) {\n      cart {\n        id\n      }\n    }\n    setShippingAddressesOnCart(\n      input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }\n    ) {\n      cart {\n        id\n      }\n    }\n    setBillingAddressOnCart(\n      input: { cart_id: $cartId, billing_address: $billing }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": types.SetCheckoutAddressDocument,
+    "\n  mutation SetCustomerCheckoutAddress(\n    $cartId: String!\n    $shipping: CartAddressInput!\n    $billing: BillingAddressInput!\n  ) {\n    setShippingAddressesOnCart(\n      input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }\n    ) {\n      cart {\n        id\n      }\n    }\n    setBillingAddressOnCart(\n      input: { cart_id: $cartId, billing_address: $billing }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": types.SetCustomerCheckoutAddressDocument,
     "\n  mutation SetShippingMethod(\n    $cartId: String!\n    $carrierCode: String!\n    $methodCode: String!\n  ) {\n    setShippingMethodsOnCart(\n      input: {\n        cart_id: $cartId\n        shipping_methods: [\n          { carrier_code: $carrierCode, method_code: $methodCode }\n        ]\n      }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": types.SetShippingMethodDocument,
     "\n  mutation SetPaymentMethod($cartId: String!, $code: String!) {\n    setPaymentMethodOnCart(\n      input: { cart_id: $cartId, payment_method: { code: $code } }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n": types.SetPaymentMethodDocument,
     "\n  mutation PlaceOrder($cartId: String!) {\n    placeOrder(input: { cart_id: $cartId }) {\n      orderV2 {\n        number\n      }\n      errors {\n        code\n        message\n      }\n    }\n  }\n": types.PlaceOrderDocument,
     "\n  query CheckoutCountry($code: String!) {\n    country(id: $code) {\n      full_name_locale\n      available_regions {\n        id\n        name\n      }\n    }\n    storeConfig {\n      countries_with_required_region\n    }\n  }\n": types.CheckoutCountryDocument,
+    "\n  mutation GenerateCustomerToken($email: String!, $password: String!) {\n    generateCustomerToken(email: $email, password: $password) {\n      token\n    }\n  }\n": types.GenerateCustomerTokenDocument,
+    "\n  mutation RevokeCustomerToken {\n    revokeCustomerToken {\n      result\n    }\n  }\n": types.RevokeCustomerTokenDocument,
+    "\n  mutation CreateCustomer($input: CustomerCreateInput!) {\n    createCustomerV2(input: $input) {\n      customer {\n        email\n      }\n    }\n  }\n": types.CreateCustomerDocument,
+    "\n  mutation RequestPasswordReset($email: String!) {\n    requestPasswordResetEmail(email: $email)\n  }\n": types.RequestPasswordResetDocument,
+    "\n  mutation ResetPassword(\n    $email: String!\n    $token: String!\n    $newPassword: String!\n  ) {\n    resetPassword(\n      email: $email\n      resetPasswordToken: $token\n      newPassword: $newPassword\n    )\n  }\n": types.ResetPasswordDocument,
+    "\n  fragment CustomerAddressFields on CustomerAddress {\n    id\n    default_shipping\n    default_billing\n    firstname\n    lastname\n    company\n    vat_id\n    street\n    city\n    postcode\n    telephone\n    country_code\n    region {\n      region_id\n    }\n  }\n": types.CustomerAddressFieldsFragmentDoc,
+    "\n  query CustomerAccount($ordersPageSize: Int!) {\n    customer {\n      firstname\n      lastname\n      email\n      addresses {\n        ...CustomerAddressFields\n      }\n      orders(\n        pageSize: $ordersPageSize\n        sort: { sort_field: CREATED_AT, sort_direction: DESC }\n      ) {\n        total_count\n        items {\n          number\n          order_date\n          status\n          total {\n            grand_total {\n              value\n              currency\n            }\n          }\n        }\n      }\n    }\n  }\n": types.CustomerAccountDocument,
+    "\n  query CustomerAddresses {\n    customer {\n      email\n      addresses {\n        ...CustomerAddressFields\n      }\n    }\n  }\n": types.CustomerAddressesDocument,
+    "\n  query CustomerCart {\n    customerCart {\n      id\n    }\n  }\n": types.CustomerCartDocument,
+    "\n  mutation MergeCarts($source: String!, $destination: String!) {\n    mergeCarts(source_cart_id: $source, destination_cart_id: $destination) {\n      id\n    }\n  }\n": types.MergeCartsDocument,
     "\n  query MenuCategories {\n    categories {\n      items {\n        uid\n        children {\n          uid\n          name\n          url_key\n          include_in_menu\n          position\n          children {\n            uid\n            name\n            url_key\n            include_in_menu\n            position\n          }\n        }\n      }\n    }\n  }\n": types.MenuCategoriesDocument,
     "\n  query CategoryCounts {\n    categories {\n      items {\n        children {\n          url_key\n          include_in_menu\n          product_count\n        }\n      }\n    }\n  }\n": types.CategoryCountsDocument,
     "\n  query PopularCategories($urlKeys: [String]) {\n    categories(filters: { url_key: { in: $urlKeys } }) {\n      items {\n        uid\n        name\n        url_key\n        image\n        product_count\n        products(pageSize: 1, sort: { position: ASC }) {\n          items {\n            small_image {\n              url\n              label\n            }\n          }\n        }\n      }\n    }\n  }\n": types.PopularCategoriesDocument,
@@ -67,6 +90,7 @@ const documents: Documents = {
     "\n  query CmsPageMeta($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      title\n      meta_title\n      meta_description\n      meta_keywords\n    }\n  }\n": types.CmsPageMetaDocument,
     "\n  query SearchSuggestions($search: String!, $pageSize: Int!) {\n    products(search: $search, pageSize: $pageSize) {\n      total_count\n      items {\n        uid\n        sku\n        name\n        url_key\n        small_image {\n          url\n          label\n        }\n        price_range {\n          minimum_price {\n            final_price {\n              value\n              currency\n            }\n          }\n        }\n      }\n    }\n    categories(filters: { name: { match: $search } }) {\n      items {\n        uid\n        name\n        url_key\n        include_in_menu\n        product_count\n      }\n    }\n  }\n": types.SearchSuggestionsDocument,
     "\n  query CmsPage($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      identifier\n      url_key\n      title\n      content_heading\n      content\n      meta_title\n      meta_description\n      meta_keywords\n    }\n  }\n": types.CmsPageDocument,
+    "\n  query ExchangeRates {\n    currency {\n      base_currency_code\n      exchange_rates {\n        currency_to\n        rate\n      }\n    }\n  }\n": types.ExchangeRatesDocument,
 };
 
 /**
@@ -108,6 +132,10 @@ export function graphql(source: "\n  mutation SetCheckoutAddress(\n    $cartId: 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation SetCustomerCheckoutAddress(\n    $cartId: String!\n    $shipping: CartAddressInput!\n    $billing: BillingAddressInput!\n  ) {\n    setShippingAddressesOnCart(\n      input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }\n    ) {\n      cart {\n        id\n      }\n    }\n    setBillingAddressOnCart(\n      input: { cart_id: $cartId, billing_address: $billing }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n"): typeof import('./graphql').SetCustomerCheckoutAddressDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  mutation SetShippingMethod(\n    $cartId: String!\n    $carrierCode: String!\n    $methodCode: String!\n  ) {\n    setShippingMethodsOnCart(\n      input: {\n        cart_id: $cartId\n        shipping_methods: [\n          { carrier_code: $carrierCode, method_code: $methodCode }\n        ]\n      }\n    ) {\n      cart {\n        ...CheckoutFields\n      }\n    }\n  }\n"): typeof import('./graphql').SetShippingMethodDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -121,6 +149,46 @@ export function graphql(source: "\n  mutation PlaceOrder($cartId: String!) {\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CheckoutCountry($code: String!) {\n    country(id: $code) {\n      full_name_locale\n      available_regions {\n        id\n        name\n      }\n    }\n    storeConfig {\n      countries_with_required_region\n    }\n  }\n"): typeof import('./graphql').CheckoutCountryDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation GenerateCustomerToken($email: String!, $password: String!) {\n    generateCustomerToken(email: $email, password: $password) {\n      token\n    }\n  }\n"): typeof import('./graphql').GenerateCustomerTokenDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RevokeCustomerToken {\n    revokeCustomerToken {\n      result\n    }\n  }\n"): typeof import('./graphql').RevokeCustomerTokenDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateCustomer($input: CustomerCreateInput!) {\n    createCustomerV2(input: $input) {\n      customer {\n        email\n      }\n    }\n  }\n"): typeof import('./graphql').CreateCustomerDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RequestPasswordReset($email: String!) {\n    requestPasswordResetEmail(email: $email)\n  }\n"): typeof import('./graphql').RequestPasswordResetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ResetPassword(\n    $email: String!\n    $token: String!\n    $newPassword: String!\n  ) {\n    resetPassword(\n      email: $email\n      resetPasswordToken: $token\n      newPassword: $newPassword\n    )\n  }\n"): typeof import('./graphql').ResetPasswordDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CustomerAddressFields on CustomerAddress {\n    id\n    default_shipping\n    default_billing\n    firstname\n    lastname\n    company\n    vat_id\n    street\n    city\n    postcode\n    telephone\n    country_code\n    region {\n      region_id\n    }\n  }\n"): typeof import('./graphql').CustomerAddressFieldsFragmentDoc;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CustomerAccount($ordersPageSize: Int!) {\n    customer {\n      firstname\n      lastname\n      email\n      addresses {\n        ...CustomerAddressFields\n      }\n      orders(\n        pageSize: $ordersPageSize\n        sort: { sort_field: CREATED_AT, sort_direction: DESC }\n      ) {\n        total_count\n        items {\n          number\n          order_date\n          status\n          total {\n            grand_total {\n              value\n              currency\n            }\n          }\n        }\n      }\n    }\n  }\n"): typeof import('./graphql').CustomerAccountDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CustomerAddresses {\n    customer {\n      email\n      addresses {\n        ...CustomerAddressFields\n      }\n    }\n  }\n"): typeof import('./graphql').CustomerAddressesDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CustomerCart {\n    customerCart {\n      id\n    }\n  }\n"): typeof import('./graphql').CustomerCartDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation MergeCarts($source: String!, $destination: String!) {\n    mergeCarts(source_cart_id: $source, destination_cart_id: $destination) {\n      id\n    }\n  }\n"): typeof import('./graphql').MergeCartsDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -169,6 +237,10 @@ export function graphql(source: "\n  query SearchSuggestions($search: String!, $
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CmsPage($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      identifier\n      url_key\n      title\n      content_heading\n      content\n      meta_title\n      meta_description\n      meta_keywords\n    }\n  }\n"): typeof import('./graphql').CmsPageDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ExchangeRates {\n    currency {\n      base_currency_code\n      exchange_rates {\n        currency_to\n        rate\n      }\n    }\n  }\n"): typeof import('./graphql').ExchangeRatesDocument;
 
 
 export function graphql(source: string) {

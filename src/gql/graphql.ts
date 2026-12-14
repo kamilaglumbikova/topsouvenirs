@@ -4,6 +4,22 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** Specifies selected option for a select or multiselect attribute value. */
+export type AttributeInputSelectedOption = {
+  /** The attribute option value. */
+  value: string;
+};
+
+/** Specifies the value for attribute. */
+export type AttributeValueInput = {
+  /** The code of the attribute. */
+  attribute_code: string;
+  /** An array containing selected options for a select or multiselect attribute. */
+  selected_options?: Array<AttributeInputSelectedOption | null | undefined> | null | undefined;
+  /** The value assigned to the attribute. */
+  value?: string | null | undefined;
+};
+
 /** Defines the billing address. */
 export type BillingAddressInput = {
   /** Defines a billing address. */
@@ -60,6 +76,499 @@ export type CartUserInputErrorType =
   | 'PRODUCT_NOT_FOUND'
   | 'REQUIRED_PARAMETER_MISSING'
   | 'UNDEFINED';
+
+/** The list of country codes. */
+export type CountryCodeEnum =
+  /** Andorra */
+  | 'AD'
+  /** United Arab Emirates */
+  | 'AE'
+  /** Afghanistan */
+  | 'AF'
+  /** Antigua & Barbuda */
+  | 'AG'
+  /** Anguilla */
+  | 'AI'
+  /** Albania */
+  | 'AL'
+  /** Armenia */
+  | 'AM'
+  /** Netherlands Antilles */
+  | 'AN'
+  /** Angola */
+  | 'AO'
+  /** Antarctica */
+  | 'AQ'
+  /** Argentina */
+  | 'AR'
+  /** American Samoa */
+  | 'AS'
+  /** Austria */
+  | 'AT'
+  /** Australia */
+  | 'AU'
+  /** Aruba */
+  | 'AW'
+  /** Åland Islands */
+  | 'AX'
+  /** Azerbaijan */
+  | 'AZ'
+  /** Bosnia & Herzegovina */
+  | 'BA'
+  /** Barbados */
+  | 'BB'
+  /** Bangladesh */
+  | 'BD'
+  /** Belgium */
+  | 'BE'
+  /** Burkina Faso */
+  | 'BF'
+  /** Bulgaria */
+  | 'BG'
+  /** Bahrain */
+  | 'BH'
+  /** Burundi */
+  | 'BI'
+  /** Benin */
+  | 'BJ'
+  /** St. Barthélemy */
+  | 'BL'
+  /** Bermuda */
+  | 'BM'
+  /** Brunei */
+  | 'BN'
+  /** Bolivia */
+  | 'BO'
+  /** Brazil */
+  | 'BR'
+  /** Bahamas */
+  | 'BS'
+  /** Bhutan */
+  | 'BT'
+  /** Bouvet Island */
+  | 'BV'
+  /** Botswana */
+  | 'BW'
+  /** Belarus */
+  | 'BY'
+  /** Belize */
+  | 'BZ'
+  /** Canada */
+  | 'CA'
+  /** Cocos (Keeling) Islands */
+  | 'CC'
+  /** Congo-Kinshasa */
+  | 'CD'
+  /** Central African Republic */
+  | 'CF'
+  /** Congo-Brazzaville */
+  | 'CG'
+  /** Switzerland */
+  | 'CH'
+  /** Côte d’Ivoire */
+  | 'CI'
+  /** Cook Islands */
+  | 'CK'
+  /** Chile */
+  | 'CL'
+  /** Cameroon */
+  | 'CM'
+  /** China */
+  | 'CN'
+  /** Colombia */
+  | 'CO'
+  /** Costa Rica */
+  | 'CR'
+  /** Cuba */
+  | 'CU'
+  /** Cape Verde */
+  | 'CV'
+  /** Christmas Island */
+  | 'CX'
+  /** Cyprus */
+  | 'CY'
+  /** Czech Republic */
+  | 'CZ'
+  /** Germany */
+  | 'DE'
+  /** Djibouti */
+  | 'DJ'
+  /** Denmark */
+  | 'DK'
+  /** Dominica */
+  | 'DM'
+  /** Dominican Republic */
+  | 'DO'
+  /** Algeria */
+  | 'DZ'
+  /** Ecuador */
+  | 'EC'
+  /** Estonia */
+  | 'EE'
+  /** Egypt */
+  | 'EG'
+  /** Western Sahara */
+  | 'EH'
+  /** Eritrea */
+  | 'ER'
+  /** Spain */
+  | 'ES'
+  /** Ethiopia */
+  | 'ET'
+  /** Finland */
+  | 'FI'
+  /** Fiji */
+  | 'FJ'
+  /** Falkland Islands */
+  | 'FK'
+  /** Micronesia */
+  | 'FM'
+  /** Faroe Islands */
+  | 'FO'
+  /** France */
+  | 'FR'
+  /** Gabon */
+  | 'GA'
+  /** United Kingdom */
+  | 'GB'
+  /** Grenada */
+  | 'GD'
+  /** Georgia */
+  | 'GE'
+  /** French Guiana */
+  | 'GF'
+  /** Guernsey */
+  | 'GG'
+  /** Ghana */
+  | 'GH'
+  /** Gibraltar */
+  | 'GI'
+  /** Greenland */
+  | 'GL'
+  /** Gambia */
+  | 'GM'
+  /** Guinea */
+  | 'GN'
+  /** Guadeloupe */
+  | 'GP'
+  /** Equatorial Guinea */
+  | 'GQ'
+  /** Greece */
+  | 'GR'
+  /** South Georgia & South Sandwich Islands */
+  | 'GS'
+  /** Guatemala */
+  | 'GT'
+  /** Guam */
+  | 'GU'
+  /** Guinea-Bissau */
+  | 'GW'
+  /** Guyana */
+  | 'GY'
+  /** Hong Kong SAR China */
+  | 'HK'
+  /** Heard &amp; McDonald Islands */
+  | 'HM'
+  /** Honduras */
+  | 'HN'
+  /** Croatia */
+  | 'HR'
+  /** Haiti */
+  | 'HT'
+  /** Hungary */
+  | 'HU'
+  /** Indonesia */
+  | 'ID'
+  /** Ireland */
+  | 'IE'
+  /** Israel */
+  | 'IL'
+  /** Isle of Man */
+  | 'IM'
+  /** India */
+  | 'IN'
+  /** British Indian Ocean Territory */
+  | 'IO'
+  /** Iraq */
+  | 'IQ'
+  /** Iran */
+  | 'IR'
+  /** Iceland */
+  | 'IS'
+  /** Italy */
+  | 'IT'
+  /** Jersey */
+  | 'JE'
+  /** Jamaica */
+  | 'JM'
+  /** Jordan */
+  | 'JO'
+  /** Japan */
+  | 'JP'
+  /** Kenya */
+  | 'KE'
+  /** Kyrgyzstan */
+  | 'KG'
+  /** Cambodia */
+  | 'KH'
+  /** Kiribati */
+  | 'KI'
+  /** Comoros */
+  | 'KM'
+  /** St. Kitts & Nevis */
+  | 'KN'
+  /** North Korea */
+  | 'KP'
+  /** South Korea */
+  | 'KR'
+  /** Kuwait */
+  | 'KW'
+  /** Cayman Islands */
+  | 'KY'
+  /** Kazakhstan */
+  | 'KZ'
+  /** Laos */
+  | 'LA'
+  /** Lebanon */
+  | 'LB'
+  /** St. Lucia */
+  | 'LC'
+  /** Liechtenstein */
+  | 'LI'
+  /** Sri Lanka */
+  | 'LK'
+  /** Liberia */
+  | 'LR'
+  /** Lesotho */
+  | 'LS'
+  /** Lithuania */
+  | 'LT'
+  /** Luxembourg */
+  | 'LU'
+  /** Latvia */
+  | 'LV'
+  /** Libya */
+  | 'LY'
+  /** Morocco */
+  | 'MA'
+  /** Monaco */
+  | 'MC'
+  /** Moldova */
+  | 'MD'
+  /** Montenegro */
+  | 'ME'
+  /** St. Martin */
+  | 'MF'
+  /** Madagascar */
+  | 'MG'
+  /** Marshall Islands */
+  | 'MH'
+  /** Macedonia */
+  | 'MK'
+  /** Mali */
+  | 'ML'
+  /** Myanmar (Burma) */
+  | 'MM'
+  /** Mongolia */
+  | 'MN'
+  /** Macau SAR China */
+  | 'MO'
+  /** Northern Mariana Islands */
+  | 'MP'
+  /** Martinique */
+  | 'MQ'
+  /** Mauritania */
+  | 'MR'
+  /** Montserrat */
+  | 'MS'
+  /** Malta */
+  | 'MT'
+  /** Mauritius */
+  | 'MU'
+  /** Maldives */
+  | 'MV'
+  /** Malawi */
+  | 'MW'
+  /** Mexico */
+  | 'MX'
+  /** Malaysia */
+  | 'MY'
+  /** Mozambique */
+  | 'MZ'
+  /** Namibia */
+  | 'NA'
+  /** New Caledonia */
+  | 'NC'
+  /** Niger */
+  | 'NE'
+  /** Norfolk Island */
+  | 'NF'
+  /** Nigeria */
+  | 'NG'
+  /** Nicaragua */
+  | 'NI'
+  /** Netherlands */
+  | 'NL'
+  /** Norway */
+  | 'NO'
+  /** Nepal */
+  | 'NP'
+  /** Nauru */
+  | 'NR'
+  /** Niue */
+  | 'NU'
+  /** New Zealand */
+  | 'NZ'
+  /** Oman */
+  | 'OM'
+  /** Panama */
+  | 'PA'
+  /** Peru */
+  | 'PE'
+  /** French Polynesia */
+  | 'PF'
+  /** Papua New Guinea */
+  | 'PG'
+  /** Philippines */
+  | 'PH'
+  /** Pakistan */
+  | 'PK'
+  /** Poland */
+  | 'PL'
+  /** St. Pierre & Miquelon */
+  | 'PM'
+  /** Pitcairn Islands */
+  | 'PN'
+  /** Palestinian Territories */
+  | 'PS'
+  /** Portugal */
+  | 'PT'
+  /** Palau */
+  | 'PW'
+  /** Paraguay */
+  | 'PY'
+  /** Qatar */
+  | 'QA'
+  /** Réunion */
+  | 'RE'
+  /** Romania */
+  | 'RO'
+  /** Serbia */
+  | 'RS'
+  /** Russia */
+  | 'RU'
+  /** Rwanda */
+  | 'RW'
+  /** Saudi Arabia */
+  | 'SA'
+  /** Solomon Islands */
+  | 'SB'
+  /** Seychelles */
+  | 'SC'
+  /** Sudan */
+  | 'SD'
+  /** Sweden */
+  | 'SE'
+  /** Singapore */
+  | 'SG'
+  /** St. Helena */
+  | 'SH'
+  /** Slovenia */
+  | 'SI'
+  /** Svalbard & Jan Mayen */
+  | 'SJ'
+  /** Slovakia */
+  | 'SK'
+  /** Sierra Leone */
+  | 'SL'
+  /** San Marino */
+  | 'SM'
+  /** Senegal */
+  | 'SN'
+  /** Somalia */
+  | 'SO'
+  /** Suriname */
+  | 'SR'
+  /** São Tomé & Príncipe */
+  | 'ST'
+  /** El Salvador */
+  | 'SV'
+  /** Syria */
+  | 'SY'
+  /** Eswatini */
+  | 'SZ'
+  /** Turks & Caicos Islands */
+  | 'TC'
+  /** Chad */
+  | 'TD'
+  /** French Southern Territories */
+  | 'TF'
+  /** Togo */
+  | 'TG'
+  /** Thailand */
+  | 'TH'
+  /** Tajikistan */
+  | 'TJ'
+  /** Tokelau */
+  | 'TK'
+  /** Timor-Leste */
+  | 'TL'
+  /** Turkmenistan */
+  | 'TM'
+  /** Tunisia */
+  | 'TN'
+  /** Tonga */
+  | 'TO'
+  /** Turkey */
+  | 'TR'
+  /** Trinidad & Tobago */
+  | 'TT'
+  /** Tuvalu */
+  | 'TV'
+  /** Taiwan */
+  | 'TW'
+  /** Tanzania */
+  | 'TZ'
+  /** Ukraine */
+  | 'UA'
+  /** Uganda */
+  | 'UG'
+  /** U.S. Outlying Islands */
+  | 'UM'
+  /** United States */
+  | 'US'
+  /** Uruguay */
+  | 'UY'
+  /** Uzbekistan */
+  | 'UZ'
+  /** Vatican City */
+  | 'VA'
+  /** St. Vincent & Grenadines */
+  | 'VC'
+  /** Venezuela */
+  | 'VE'
+  /** British Virgin Islands */
+  | 'VG'
+  /** U.S. Virgin Islands */
+  | 'VI'
+  /** Vietnam */
+  | 'VN'
+  /** Vanuatu */
+  | 'VU'
+  /** Wallis & Futuna */
+  | 'WF'
+  /** Samoa */
+  | 'WS'
+  /** Yemen */
+  | 'YE'
+  /** Mayotte */
+  | 'YT'
+  /** South Africa */
+  | 'ZA'
+  /** Zambia */
+  | 'ZM'
+  /** Zimbabwe */
+  | 'ZW';
 
 /** The list of available currency codes. */
 export type CurrencyEnum =
@@ -233,6 +742,37 @@ export type CurrencyEnum =
   | 'ZAR'
   | 'ZMK'
   | 'ZWD';
+
+/** An input object for creating a customer. */
+export type CustomerCreateInput = {
+  /** Indicates whether the customer has enabled remote shopping assistance. */
+  allow_remote_shopping_assistance?: boolean | null | undefined;
+  /** The customer's custom attributes. */
+  custom_attributes?: Array<AttributeValueInput | null | undefined> | null | undefined;
+  /** The customer's date of birth. */
+  date_of_birth?: string | null | undefined;
+  dob?: string | null | undefined;
+  /** The customer's email address. */
+  email: string;
+  /** The customer's first name. */
+  firstname: string;
+  /** The customer's gender (Male - 1, Female - 2). */
+  gender?: number | null | undefined;
+  /** Indicates whether the customer is subscribed to the company's newsletter. */
+  is_subscribed?: boolean | null | undefined;
+  /** The customer's family name. */
+  lastname: string;
+  /** The customer's middle name. */
+  middlename?: string | null | undefined;
+  /** The customer's password. */
+  password?: string | null | undefined;
+  /** An honorific, such as Dr., Mr., or Mrs. */
+  prefix?: string | null | undefined;
+  /** A value such as Sr., Jr., or III. */
+  suffix?: string | null | undefined;
+  /** The customer's Tax/VAT number (for corporate customers). */
+  taxvat?: string | null | undefined;
+};
 
 /** Defines a filter that matches the input exactly. */
 export type FilterEqualTypeInput = {
@@ -703,6 +1243,56 @@ export type SetCheckoutAddressMutation = { setGuestEmailOnCart: { cart: { id: st
             , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
          | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
 
+export type SetCustomerCheckoutAddressMutationVariables = Exact<{
+  cartId: string;
+  shipping: CartAddressInput;
+  billing: BillingAddressInput;
+}>;
+
+
+export type SetCustomerCheckoutAddressMutation = { setShippingAddressesOnCart: { cart: { id: string } } | null, setBillingAddressOnCart: { cart: { email: string | null, id: string, total_quantity: number, shipping_addresses: Array<{ firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null, available_shipping_methods: Array<{ carrier_code: string, carrier_title: string, method_code: string | null, method_title: string | null, available: boolean, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null> | null, selected_shipping_method: { carrier_code: string, method_code: string, price_incl_tax: { value: number | null, currency: CurrencyEnum | null } } | null } | null>, billing_address: { firstname: string, lastname: string, company: string | null, vat_id: string | null, street: Array<string | null>, city: string, postcode: string | null, telephone: string | null, country: { code: string }, region: { region_id: number | null } | null } | null, available_payment_methods: Array<{ code: string, title: string } | null> | null, selected_payment_method: { code: string } | null, itemsV2: { items: Array<
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+          | { uid: string, quantity: number, product:
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+              | { sku: string | null, name: string | null, url_key: string | null, min_sale_qty: number | null, small_image: { url: string | null, label: string | null } | null }
+            , prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null }
+         | null> } | null, prices: { subtotal_including_tax: { value: number | null, currency: CurrencyEnum | null } | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } | null } } | null };
+
 export type SetShippingMethodMutationVariables = Exact<{
   cartId: string;
   carrierCode: string;
@@ -815,6 +1405,69 @@ export type CheckoutCountryQueryVariables = Exact<{
 
 
 export type CheckoutCountryQuery = { country: { full_name_locale: string | null, available_regions: Array<{ id: number | null, name: string | null } | null> | null } | null, storeConfig: { countries_with_required_region: string | null } | null };
+
+export type GenerateCustomerTokenMutationVariables = Exact<{
+  email: string;
+  password: string;
+}>;
+
+
+export type GenerateCustomerTokenMutation = { generateCustomerToken: { token: string | null } | null };
+
+export type RevokeCustomerTokenMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RevokeCustomerTokenMutation = { revokeCustomerToken: { result: boolean } | null };
+
+export type CreateCustomerMutationVariables = Exact<{
+  input: CustomerCreateInput;
+}>;
+
+
+export type CreateCustomerMutation = { createCustomerV2: { customer: { email: string | null } } | null };
+
+export type RequestPasswordResetMutationVariables = Exact<{
+  email: string;
+}>;
+
+
+export type RequestPasswordResetMutation = { requestPasswordResetEmail: boolean | null };
+
+export type ResetPasswordMutationVariables = Exact<{
+  email: string;
+  token: string;
+  newPassword: string;
+}>;
+
+
+export type ResetPasswordMutation = { resetPassword: boolean | null };
+
+export type CustomerAddressFieldsFragment = { id: number | null, default_shipping: boolean | null, default_billing: boolean | null, firstname: string | null, lastname: string | null, company: string | null, vat_id: string | null, street: Array<string | null> | null, city: string | null, postcode: string | null, telephone: string | null, country_code: CountryCodeEnum | null, region: { region_id: number | null } | null };
+
+export type CustomerAccountQueryVariables = Exact<{
+  ordersPageSize: number;
+}>;
+
+
+export type CustomerAccountQuery = { customer: { firstname: string | null, lastname: string | null, email: string | null, addresses: Array<{ id: number | null, default_shipping: boolean | null, default_billing: boolean | null, firstname: string | null, lastname: string | null, company: string | null, vat_id: string | null, street: Array<string | null> | null, city: string | null, postcode: string | null, telephone: string | null, country_code: CountryCodeEnum | null, region: { region_id: number | null } | null } | null> | null, orders: { total_count: number | null, items: Array<{ number: string, order_date: string, status: string, total: { grand_total: { value: number | null, currency: CurrencyEnum | null } } | null } | null> } | null } | null };
+
+export type CustomerAddressesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CustomerAddressesQuery = { customer: { email: string | null, addresses: Array<{ id: number | null, default_shipping: boolean | null, default_billing: boolean | null, firstname: string | null, lastname: string | null, company: string | null, vat_id: string | null, street: Array<string | null> | null, city: string | null, postcode: string | null, telephone: string | null, country_code: CountryCodeEnum | null, region: { region_id: number | null } | null } | null> | null } | null };
+
+export type CustomerCartQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CustomerCartQuery = { customerCart: { id: string } };
+
+export type MergeCartsMutationVariables = Exact<{
+  source: string;
+  destination: string;
+}>;
+
+
+export type MergeCartsMutation = { mergeCarts: { id: string } };
 
 export type MenuCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1004,6 +1657,11 @@ export type CmsPageQueryVariables = Exact<{
 
 export type CmsPageQuery = { cmsPage: { identifier: string | null, url_key: string | null, title: string | null, content_heading: string | null, content: string | null, meta_title: string | null, meta_description: string | null, meta_keywords: string | null } | null };
 
+export type ExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ExchangeRatesQuery = { currency: { base_currency_code: string | null, exchange_rates: Array<{ currency_to: string | null, rate: number | null } | null> | null } | null };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -1179,6 +1837,25 @@ export const CheckoutFieldsFragmentDoc = new TypedDocumentString(`
     }
   }
 }`, {"fragmentName":"CheckoutFields"}) as unknown as TypedDocumentString<CheckoutFieldsFragment, unknown>;
+export const CustomerAddressFieldsFragmentDoc = new TypedDocumentString(`
+    fragment CustomerAddressFields on CustomerAddress {
+  id
+  default_shipping
+  default_billing
+  firstname
+  lastname
+  company
+  vat_id
+  street
+  city
+  postcode
+  telephone
+  country_code
+  region {
+    region_id
+  }
+}
+    `, {"fragmentName":"CustomerAddressFields"}) as unknown as TypedDocumentString<CustomerAddressFieldsFragment, unknown>;
 export const CreateGuestCartDocument = new TypedDocumentString(`
     mutation CreateGuestCart {
   createGuestCart {
@@ -1657,6 +2334,127 @@ fragment CheckoutFields on Cart {
     code
   }
 }`) as unknown as TypedDocumentString<SetCheckoutAddressMutation, SetCheckoutAddressMutationVariables>;
+export const SetCustomerCheckoutAddressDocument = new TypedDocumentString(`
+    mutation SetCustomerCheckoutAddress($cartId: String!, $shipping: CartAddressInput!, $billing: BillingAddressInput!) {
+  setShippingAddressesOnCart(
+    input: { cart_id: $cartId, shipping_addresses: [{ address: $shipping }] }
+  ) {
+    cart {
+      id
+    }
+  }
+  setBillingAddressOnCart(input: { cart_id: $cartId, billing_address: $billing }) {
+    cart {
+      ...CheckoutFields
+    }
+  }
+}
+    fragment CartFields on Cart {
+  id
+  total_quantity
+  itemsV2(pageSize: 100) {
+    items {
+      uid
+      quantity
+      product {
+        sku
+        name
+        url_key
+        min_sale_qty
+        small_image {
+          url
+          label
+        }
+      }
+      prices {
+        price {
+          value
+          currency
+        }
+        row_total {
+          value
+          currency
+        }
+      }
+    }
+  }
+  shipping_addresses {
+    selected_shipping_method {
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+  }
+  prices {
+    subtotal_including_tax {
+      value
+      currency
+    }
+    grand_total {
+      value
+      currency
+    }
+  }
+}
+fragment CheckoutFields on Cart {
+  ...CartFields
+  email
+  shipping_addresses {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+    available_shipping_methods {
+      carrier_code
+      carrier_title
+      method_code
+      method_title
+      available
+      price_incl_tax {
+        value
+        currency
+      }
+    }
+    selected_shipping_method {
+      carrier_code
+      method_code
+    }
+  }
+  billing_address {
+    firstname
+    lastname
+    company
+    vat_id
+    street
+    city
+    postcode
+    telephone
+    country {
+      code
+    }
+    region {
+      region_id
+    }
+  }
+  available_payment_methods {
+    code
+    title
+  }
+  selected_payment_method {
+    code
+  }
+}`) as unknown as TypedDocumentString<SetCustomerCheckoutAddressMutation, SetCustomerCheckoutAddressMutationVariables>;
 export const SetShippingMethodDocument = new TypedDocumentString(`
     mutation SetShippingMethod($cartId: String!, $carrierCode: String!, $methodCode: String!) {
   setShippingMethodsOnCart(
@@ -1919,6 +2717,128 @@ export const CheckoutCountryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CheckoutCountryQuery, CheckoutCountryQueryVariables>;
+export const GenerateCustomerTokenDocument = new TypedDocumentString(`
+    mutation GenerateCustomerToken($email: String!, $password: String!) {
+  generateCustomerToken(email: $email, password: $password) {
+    token
+  }
+}
+    `) as unknown as TypedDocumentString<GenerateCustomerTokenMutation, GenerateCustomerTokenMutationVariables>;
+export const RevokeCustomerTokenDocument = new TypedDocumentString(`
+    mutation RevokeCustomerToken {
+  revokeCustomerToken {
+    result
+  }
+}
+    `) as unknown as TypedDocumentString<RevokeCustomerTokenMutation, RevokeCustomerTokenMutationVariables>;
+export const CreateCustomerDocument = new TypedDocumentString(`
+    mutation CreateCustomer($input: CustomerCreateInput!) {
+  createCustomerV2(input: $input) {
+    customer {
+      email
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CreateCustomerMutation, CreateCustomerMutationVariables>;
+export const RequestPasswordResetDocument = new TypedDocumentString(`
+    mutation RequestPasswordReset($email: String!) {
+  requestPasswordResetEmail(email: $email)
+}
+    `) as unknown as TypedDocumentString<RequestPasswordResetMutation, RequestPasswordResetMutationVariables>;
+export const ResetPasswordDocument = new TypedDocumentString(`
+    mutation ResetPassword($email: String!, $token: String!, $newPassword: String!) {
+  resetPassword(
+    email: $email
+    resetPasswordToken: $token
+    newPassword: $newPassword
+  )
+}
+    `) as unknown as TypedDocumentString<ResetPasswordMutation, ResetPasswordMutationVariables>;
+export const CustomerAccountDocument = new TypedDocumentString(`
+    query CustomerAccount($ordersPageSize: Int!) {
+  customer {
+    firstname
+    lastname
+    email
+    addresses {
+      ...CustomerAddressFields
+    }
+    orders(
+      pageSize: $ordersPageSize
+      sort: { sort_field: CREATED_AT, sort_direction: DESC }
+    ) {
+      total_count
+      items {
+        number
+        order_date
+        status
+        total {
+          grand_total {
+            value
+            currency
+          }
+        }
+      }
+    }
+  }
+}
+    fragment CustomerAddressFields on CustomerAddress {
+  id
+  default_shipping
+  default_billing
+  firstname
+  lastname
+  company
+  vat_id
+  street
+  city
+  postcode
+  telephone
+  country_code
+  region {
+    region_id
+  }
+}`) as unknown as TypedDocumentString<CustomerAccountQuery, CustomerAccountQueryVariables>;
+export const CustomerAddressesDocument = new TypedDocumentString(`
+    query CustomerAddresses {
+  customer {
+    email
+    addresses {
+      ...CustomerAddressFields
+    }
+  }
+}
+    fragment CustomerAddressFields on CustomerAddress {
+  id
+  default_shipping
+  default_billing
+  firstname
+  lastname
+  company
+  vat_id
+  street
+  city
+  postcode
+  telephone
+  country_code
+  region {
+    region_id
+  }
+}`) as unknown as TypedDocumentString<CustomerAddressesQuery, CustomerAddressesQueryVariables>;
+export const CustomerCartDocument = new TypedDocumentString(`
+    query CustomerCart {
+  customerCart {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<CustomerCartQuery, CustomerCartQueryVariables>;
+export const MergeCartsDocument = new TypedDocumentString(`
+    mutation MergeCarts($source: String!, $destination: String!) {
+  mergeCarts(source_cart_id: $source, destination_cart_id: $destination) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<MergeCartsMutation, MergeCartsMutationVariables>;
 export const MenuCategoriesDocument = new TypedDocumentString(`
     query MenuCategories {
   categories {
@@ -2255,3 +3175,14 @@ export const CmsPageDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CmsPageQuery, CmsPageQueryVariables>;
+export const ExchangeRatesDocument = new TypedDocumentString(`
+    query ExchangeRates {
+  currency {
+    base_currency_code
+    exchange_rates {
+      currency_to
+      rate
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ExchangeRatesQuery, ExchangeRatesQueryVariables>;

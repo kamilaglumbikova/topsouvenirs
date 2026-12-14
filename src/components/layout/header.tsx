@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { User } from "lucide-react";
 import { isDemoStore, menuLayout, siteInfo } from "@/config/site";
 import { MegaMenu } from "@/components/layout/menu/mega-menu";
@@ -7,6 +8,11 @@ import { HeaderSearch } from "@/components/layout/header/search";
 import { CartIndicator } from "@/components/cart/cart-indicator";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { getMenu } from "@/lib/magento";
+import { getCurrency } from "@/lib/magento/currency";
+import {
+  CurrencySwitcher,
+  CurrencySwitcherFallback,
+} from "@/components/layout/header/currency-switcher";
 
 export async function Header() {
   const menu = await getMenu();
@@ -69,11 +75,7 @@ function TopBar() {
         <span className="flex-1" />
         <nav aria-label="Informace" className="flex gap-4.5">
           {siteInfo.topLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="hover:text-brand"
-            >
+            <Link key={link.href} href={link.href} className="hover:text-brand">
               {link.label}
             </Link>
           ))}
@@ -84,7 +86,16 @@ function TopBar() {
         >
           {siteInfo.phone}
         </a>
+        <Suspense fallback={<CurrencySwitcherFallback />}>
+          <Currency />
+        </Suspense>
       </div>
     </div>
   );
+}
+
+// Zvolená měna je v cookie, proto se přepínač vykresluje až při požadavku
+// (v Suspense), zbytek hlavičky zůstává předgenerovaný
+async function Currency() {
+  return <CurrencySwitcher current={await getCurrency()} />;
 }

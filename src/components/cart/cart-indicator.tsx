@@ -9,7 +9,8 @@ const formatPrice = (value: number, currency: string) =>
   new Intl.NumberFormat("cs-CZ", {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    // Koruny zaokrouhlené, eura s centy
+    maximumFractionDigits: currency === "CZK" ? 0 : 2,
   }).format(value);
 
 const itemsLabel = (n: number) =>
